@@ -52,8 +52,6 @@ h1.logo .tile{animation:tilepop .7s var(--ease) both}
 .nh h2{font-size:24px;color:var(--acc);font-weight:700;letter-spacing:-.03em;margin:0}
 .nh span{font-size:14px;color:var(--mute)}
 #base{flex:1 1 240px;font-weight:600}
-.llf{display:flex;gap:8px;flex:1 1 300px}
-.llf input{flex:1}
 .hint{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
 .hint a{color:var(--acc)}
 .tools{display:grid;gap:10px}
@@ -236,10 +234,9 @@ input,select{min-height:40px;padding:7px 11px}
     <div class="row">
       <button class="btn map geo" id="geo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>내 위치로 찾기</button>
       <select id="base" aria-label="기준 장소"></select>
-      <form id="llf" class="llf"><input id="ll" type="text" inputmode="decimal" placeholder="또는 좌표 붙여넣기 (예: 34.6687, 135.5017)" aria-label="좌표"><button class="chip" type="submit">이 위치로</button></form>
       <button class="chip" id="nearOff" hidden>주변 찾기 끄기</button>
     </div>
-    <p class="hint">"내 위치로 찾기"를 누르고 위치 권한을 허용하면 지금 있는 곳에서 가까운 순으로 보여 줘요. 권한을 쓸 수 없을 땐 구글 지도 앱에서 내 위치(파란 점)를 길게 눌러 나오는 좌표를 복사해 위 칸에 붙여 넣으세요. 목록에 없는 가게까지 보려면 <a href="https://www.google.com/maps/search/%E3%82%B0%E3%83%AB%E3%83%A1/" target="_blank" rel="noopener">구글 지도에서 지금 내 주변 맛집 보기</a>.</p>
+    <p class="hint">"내 위치로 찾기"를 누르면 지금 있는 곳에서 가까운 순으로 보여 줘요. 여행 전에 미리 보고 싶으면 역·명소를 골라 보세요. 목록에 없는 가게까지 보려면 <a href="https://www.google.com/maps/search/%E3%82%B0%E3%83%AB%E3%83%A1/" target="_blank" rel="noopener">구글 지도에서 지금 내 주변 맛집 보기</a>.</p>
   </section>
 </div></div>
 <div class="band citybar"><div class="wrap">
@@ -675,7 +672,7 @@ L=D.filter(d=>(T==="near"?(N&&d.dk!=null&&d.dk<=30):T==="saved"?favs.has(d.id):(
 if(N)L.sort((a,b)=>a.dk-b.dk);
 $("count").textContent=T==="near"?(N?`${N.label} 기준 가까운 순 · ${L.length}곳`:"내 주변 맛집"):T==="saved"?`찜한 곳 · ${L.length}곳`:`${st.city==="all"?"전체 도시":cname(st.city)}${st.area?" · "+st.area:""} · ${L.length}곳`;
 $("near").classList.toggle("on",!!N);$("nearOff").hidden=!N;$("favBd").textContent=favs.size||"";
-if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 맛집이 없어요. 위의 구글 지도 링크로 주변을 찾아보세요.":"위에서 지금 있는 곳과 가까운 역을 고르거나 구글 지도 좌표를 붙여 넣어 보세요."):T==="saved"?"아직 찜한 곳이 없어요. 카드의 별을 눌러 가고 싶은 곳을 모아 보세요.":"조건에 맞는 가게가 없어요. 테마 필터를 하나씩 풀어 보세요.";
+if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 맛집이 없어요. 위의 구글 지도 링크로 주변을 찾아보세요.":"위의 ‘내 위치로 찾기’를 누르거나 가까운 역·명소를 골라 보세요."):T==="saved"?"아직 찜한 곳이 없어요. 카드의 별을 눌러 가고 싶은 곳을 모아 보세요.":"조건에 맞는 가게가 없어요. 테마 필터를 하나씩 풀어 보세요.";
 $("list").innerHTML=`<div class="empty">${msg}${B?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
 else{if(B&&st.city!=="all"){const A=[];L.forEach(d=>{if(!A.includes(d.area))A.push(d.area)});L=L.map((d,i)=>[d,i]).sort((a,b)=>A.indexOf(a[0].area)-A.indexOf(b[0].area)||a[1]-b[1]).map(x=>x[0]);}
 $("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹ 이전</button><button class="btn" id="next" aria-label="다음 가게">다음 ›</button></div></div>
@@ -697,7 +694,7 @@ document.body.dataset.tab=t;document.querySelectorAll(".tb").forEach(b=>b.setAtt
 let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800);};
 const copy=txt=>{const fb=()=>{const a=document.createElement("textarea");a.value=txt;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"복사했어요: "+txt:"복사가 안 돼요. 이름을 길게 눌러 직접 복사해 주세요");};
 try{navigator.clipboard.writeText(txt).then(()=>toast("복사했어요: "+txt),fb)}catch(e){fb()}};
-$("noren").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const c=b.dataset.c;if(st.near){st.near=null;$("base").value="";$("ll").value="";}if(c==="all"){st.city="all";st.area="";if(location.hash!=="#browse")location.hash="browse";else fromHash();}else if(location.hash!=="#"+c)location.hash=c;else fromHash();});
+$("noren").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const c=b.dataset.c;if(st.near){st.near=null;$("base").value="";}if(c==="all"){st.city="all";st.area="";if(location.hash!=="#browse")location.hash="browse";else fromHash();}else if(location.hash!=="#"+c)location.hash=c;else fromHash();});
 $("areas").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.area=b.dataset.area;renderAreas();render();});
 $("sits").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.sit;st.sit.has(k)?st.sit.delete(k):st.sit.add(k);renderSits();render();});
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.cat=b.dataset.cat;renderCats();render();});
@@ -709,11 +706,10 @@ const c=e.target.closest("[data-copy]");if(c){copy(c.dataset.copy);return;}
 if(e.target.id==="reset"){st.area="";st.cat="";st.q="";st.p="";st.fav=false;st.sit.clear();$("q").value="";$("price").value="";all();}});
 $("base").innerHTML=`<option value="">가까운 역·명소 고르기</option>`+CITY.slice(1).map(([k,ko])=>`<optgroup label="${ko}">${BASE[k].map((b,i)=>`<option value="${k}:${i}">${esc(b[0])}</option>`).join("")}</optgroup>`).join("");
 const setNear=n=>{st.near=n;ls.set("jf-base",n);if(!n){$("base").value="";$("nearNote").textContent="지금 있는 곳과 가까운 역이나 명소를 고르면 가까운 순으로 보여 줘요.";}else{$("nearNote").textContent="거리는 직선거리 기준 대략적인 값이에요.";}renderNoren();render();if(n)$("count").scrollIntoView({behavior:"smooth",block:"start"});};
-$("base").addEventListener("change",e=>{const v=e.target.value;if(!v){setNear(null);return;}const[k,i]=v.split(":");const b=BASE[k][+i];$("ll").value="";setNear({lat:b[1],lng:b[2],label:b[0],v});});
-$("llf").addEventListener("submit",e=>{e.preventDefault();const m=$("ll").value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);if(!m){toast("좌표를 '34.6687, 135.5017' 형식으로 넣어 주세요");return;}const a=+m[1],b=+m[2];if(Math.abs(a)>90||Math.abs(b)>180){toast("좌표 범위를 확인해 주세요");return;}$("base").value="";setNear({lat:a,lng:b,label:"붙여 넣은 위치"});});
-$("nearOff").addEventListener("click",()=>{$("ll").value="";setNear(null);});
+$("base").addEventListener("change",e=>{const v=e.target.value;if(!v){setNear(null);return;}const[k,i]=v.split(":");const b=BASE[k][+i];setNear({lat:b[1],lng:b[2],label:b[0],v});});
+$("nearOff").addEventListener("click",()=>{setNear(null);});
 $("geo").addEventListener("click",()=>{const g=$("geo");if(!navigator.geolocation){toast("이 브라우저에서는 위치를 쓸 수 없어요. 역을 골라 주세요");return;}g.disabled=true;g.classList.add("busy");
-navigator.geolocation.getCurrentPosition(p=>{g.disabled=false;g.classList.remove("busy");$("base").value="";$("ll").value="";setNear({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),label:"내 위치"});},
+navigator.geolocation.getCurrentPosition(p=>{g.disabled=false;g.classList.remove("busy");$("base").value="";setNear({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),label:"내 위치"});},
 e=>{g.disabled=false;g.classList.remove("busy");toast(e.code===1?"위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 역을 골라 주세요":"위치를 가져오지 못했어요. 잠시 후 다시 시도하거나 역을 골라 주세요");},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
 {let sv=null;const tl=document.getElementById("tools");
 tl.addEventListener("click",e=>{if(!e.target.closest(".chip"))return;sv={y:scrollY,x:["areas","sits","cats"].map(i=>{const c=document.querySelector("#"+i+" .sc");return c?c.scrollLeft:0})};},true);
