@@ -278,7 +278,7 @@ input,select{min-height:40px;padding:7px 11px}
     <div class="fx">
       <h3>엔화 계산</h3>
       <div class="row"><input id="yen" inputmode="numeric" aria-label="엔" value="1000"><span>엔</span><span class="eq">=</span><b id="won"></b></div>
-      <p class="hint" style="margin-top:8px">100엔 = <input id="rate" inputmode="decimal" aria-label="100엔당 원" style="width:5.5em;min-height:36px;padding:4px 8px;text-align:right">원 <span style="white-space:nowrap">· <span id="rateAt">예시 환율</span> <button type="button" id="rateRf" aria-label="환율 새로 받기" title="환율 새로 받기" style="appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);width:26px;height:26px;padding:0;border-radius:7px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;margin-left:4px">↻</button></span></p>
+      <p class="hint" style="margin-top:8px">100엔 = <input id="rate" inputmode="decimal" aria-label="100엔당 원" style="width:5.5em;min-height:36px;padding:4px 8px;text-align:right">원 <span style="white-space:nowrap">· <span id="rateAt">예시 환율</span> <button type="button" id="rateRf" aria-label="환율 새로 받기" title="환율 새로 받기" style="appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);width:26px;height:26px;padding:0;border-radius:7px;font-size:18px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle;margin-left:4px"><span id="rateIc" style="display:inline-block;transform-origin:50% 50%">↻</span></button></span></p>
     </div>
   </section>
 </div></main>
@@ -751,7 +751,7 @@ const loadRate=async(force)=>{LIVE=null;const src=[async()=>{const j=await getJ(
 for(const f of src){try{const x=await f();if(x&&x.k>3&&x.k<30){LIVE={r:Math.round(x.k*1000)/10,at:x.at};break;}}catch(e){}}
 if(LIVE&&(force||ls.get("jf-rate-man","")!=="1")){if(force)ls.set("jf-rate-man","");applyRate(LIVE.r);}rateLbl();return LIVE;};
 loadRate(false);
-$("rateRf").addEventListener("click",async()=>{const bt=$("rateRf");bt.disabled=true;bt.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:600,iterations:3});const r=await loadRate(true);bt.disabled=false;toast(r?`오늘 환율 100엔 = ${r.r}원으로 업데이트했어요`:"환율을 받아 오지 못했어요. 잠시 후 다시 눌러 주세요");});
+$("rateRf").addEventListener("click",async()=>{const bt=$("rateRf");bt.disabled=true;const an=$("rateIc").animate([{transform:"rotate(0)"},{transform:"rotate(1080deg)"}],{duration:3000,easing:"ease-in-out"});const r=await loadRate(true);await an.finished.catch(()=>{});bt.disabled=false;toast(r?`오늘 환율 100엔 = ${r.r}원으로 업데이트했어요`:"환율을 받아 오지 못했어요. 잠시 후 다시 눌러 주세요");});
 /* remember last chosen place */
 const savedBase=ls.get("jf-base",null);if(savedBase&&typeof savedBase.lat==="number"){st.near=savedBase;if(savedBase.v)$("base").value=savedBase.v;$("nearNote").textContent="지난번에 고른 위치로 보여 줘요. 거리는 직선거리 기준 대략적인 값이에요.";}
 fromHash();
