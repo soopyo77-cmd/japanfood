@@ -278,7 +278,7 @@ input,select{min-height:40px;padding:7px 11px}
     <div class="fx">
       <h3>엔화 계산</h3>
       <div class="row"><input id="yen" inputmode="numeric" aria-label="엔" value="1000"><span>엔</span><span class="eq">=</span><b id="won"></b></div>
-      <p class="hint" style="margin-top:8px">100엔 = <input id="rate" inputmode="decimal" aria-label="100엔당 원" style="width:5.5em;min-height:36px;padding:4px 8px;text-align:right">원 · 예시 환율이에요. <a href="https://search.naver.com/search.naver?query=%EC%97%94%ED%99%94+%ED%99%98%EC%9C%A8" target="_blank" rel="noopener">오늘 환율 확인</a> 후 고쳐 쓰세요.</p>
+      <p class="hint" style="margin-top:8px">100엔 = <input id="rate" inputmode="decimal" aria-label="100엔당 원" style="width:5.5em;min-height:36px;padding:4px 8px;text-align:right">원 · <span id="rateAt">예시 환율이에요</span> <button class="chip" id="rateLive" type="button" hidden style="min-height:28px;padding:0 10px;font-size:12.5px">실시간으로 되돌리기</button></p>
     </div>
   </section>
 </div></main>
@@ -742,7 +742,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("show").classList
 /* yen calculator */
 $("rate").value=ls.get("jf-rate",900);
 const calc=()=>{const y=parseFloat($("yen").value.replace(/,/g,""))||0,r=parseFloat($("rate").value)||0;$("won").textContent=`약 ${Math.round(y*r/100).toLocaleString("ko-KR")}원`;};
-$("yen").addEventListener("input",calc);$("rate").addEventListener("input",()=>{ls.set("jf-rate",$("rate").value);calc();render();});calc();
+$("yen").addEventListener("input",calc);calc();
+let LIVE=null;const rateLbl=()=>{const man=ls.get("jf-rate-man","")==="1";const d=LIVE&&LIVE.at;const at=d?`${d.getMonth()+1}.${d.getDate()}`:"";$("rateAt").textContent=man?"직접 입력한 환율이에요":LIVE?`실시간 환율 · ${at} 업데이트`:"예시 환율이에요";$("rateLive").hidden=!(man&&LIVE);};
+const applyRate=v=>{$("rate").value=v;ls.set("jf-rate",String(v));calc();render();};
+$("rate").addEventListener("input",()=>{ls.set("jf-rate",$("rate").value);ls.set("jf-rate-man","1");rateLbl();calc();render();});
+$("rateLive").addEventListener("click",()=>{if(!LIVE)return;ls.set("jf-rate-man","");applyRate(LIVE.r);rateLbl();toast(`오늘 환율 100엔 = ${LIVE.r}원으로 맞췄어요`);});
+const getJ=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);try{const r=await fetch(u,{signal:ac.signal,cache:"no-store"});return r.ok?await r.json():null;}finally{clearTimeout(t);}};
+(async()=>{const src=[async()=>{const j=await getJ("https://open.er-api.com/v6/latest/JPY");return j&&j.rates&&{k:j.rates.KRW,at:new Date(j.time_last_update_unix*1000)};},async()=>{const j=await getJ("https://api.frankfurter.app/latest?from=JPY&to=KRW");return j&&j.rates&&{k:j.rates.KRW,at:new Date(j.date)};}];
+for(const f of src){try{const x=await f();if(x&&x.k>3&&x.k<30){LIVE={r:Math.round(x.k*1000)/10,at:x.at};break;}}catch(e){}}
+if(LIVE&&ls.get("jf-rate-man","")!=="1")applyRate(LIVE.r);rateLbl();})();
 /* remember last chosen place */
 const savedBase=ls.get("jf-base",null);if(savedBase&&typeof savedBase.lat==="number"){st.near=savedBase;if(savedBase.v)$("base").value=savedBase.v;$("nearNote").textContent="지난번에 고른 위치로 보여 줘요. 거리는 직선거리 기준 대략적인 값이에요.";}
 fromHash();
