@@ -146,11 +146,16 @@ body:is([data-tab=saved],[data-tab=talk]) #stat{display:none}
 #phr .dnav{margin-top:0}
 #phr .swipe{margin-bottom:14px}
 .pgrp h3{font-size:14px;color:var(--mute);margin:8px 10px 4px;font-weight:700}
-.ph{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:10px;border-radius:12px;cursor:pointer;display:grid;gap:2px;transition:background .2s}
+.ph{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:7px 10px;border-radius:12px;cursor:pointer;display:flex;flex-wrap:wrap;column-gap:8px;row-gap:1px;align-items:baseline;transition:background .2s}
 .ph:hover{background:var(--alt)}
-.ph .j{font:600 17px/1.35 "Noto Serif JP",serif}
-.ph .r{font-size:13.5px;color:var(--acc);font-weight:600}
-.ph .k{font-size:13.5px;color:var(--mute)}
+.ph .j{font:600 16px/1.35 "Noto Serif JP",serif;flex:1 0 100%}
+.ph .r{font-size:13px;color:var(--acc);font-weight:600}
+.ph .k{font-size:13px;color:var(--mute)}
+.pgrp{padding:6px}
+.pgrp h3{margin:6px 10px 2px}
+#talk .sec-p{margin-bottom:8px}
+#phr .dnav{margin-bottom:8px}
+@media (max-height:700px){#talk .sec-p{display:none}#talk .sec-h{font-size:20px}.ph{padding:5px 10px}}
 .local .jp{cursor:pointer}
 .show{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px max(24px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
 .show.on{display:flex;animation:showIn .32s var(--ease) both}
