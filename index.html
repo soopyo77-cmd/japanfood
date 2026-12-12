@@ -431,6 +431,12 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 /* 주변 탭 이모지 흐름: 폰은 칸이 좁아(약 3개) 느리면 멈춘 것처럼 보여 속도를 2배로. OS '동작 줄이기'면 없애지 않고 느리게 */
 @media(max-width:600px){.mq{animation-duration:19s}}
 @media(prefers-reduced-motion:reduce){.mq{animation-duration:70s}}
+/* 마우스 끌기(PC): 이웃 카드는 부드럽게 비켜 서고, 놓을 자리에 가는 선 표시 */
+.md{position:relative}.mdrag,.mdrag *{cursor:grabbing!important;user-select:none}
+.rail.md{scroll-snap-type:none}.rail.md>.card{scroll-snap-align:none}
+.md>.dg{position:relative;z-index:5;box-shadow:var(--sh2)}
+.md>*:not(.dg):not(.dline){transition:transform .25s cubic-bezier(.22,.61,.36,1)}
+.dline{position:absolute;background:var(--acc);border-radius:2px;z-index:6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -794,7 +800,7 @@ $("list").addEventListener("change",e=>{if(e.target.id!=="mCity")return;const k=
 const mCard=(d,i)=>{MC=[d,i];const c=$("mcard");const dk=GPS&&d.lat!=null?km(GPS.lat,GPS.lng,d.lat,d.lng):d.dk;const dist=dk!=null&&dk<=30?`<span class="ld">${lstD(dk)}</span>`:"";
  c.innerHTML=`<div class="mc1">${icon(d,"sm")}<div class="mct"><b>${esc(d.ko)}</b><span><em>${esc(d.area)}</em>${dist}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d).replace(/<small class="chk">.*?<\/small>/,"")}</span>`:""}</div><button class="lh" type="button" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}</button></div><div class="mc2"><a class="btn" href="${gmap(d)}" target="_blank" rel="noopener">구글 지도</a>${GPS&&dk!=null&&dk<=WALK_KM?`<button class="btn map" type="button" data-walk="${i}">🚶 여기까지 걷기</button>`:`<a class="btn map" href="${gdir(d)}" target="_blank" rel="noopener">길찾기 ›</a>`}</div>`;
  c.hidden=false;};
-const render=()=>{mvExit();if(MAP){stopLive();MAP.remove();MAP=null;MC=null;RT=null;}const q=st.q.trim().toLowerCase();let L;const T=document.body.dataset.tab;
+const render=()=>{mvExit();mdAbort();if(MAP){stopLive();MAP.remove();MAP=null;MC=null;RT=null;}const q=st.q.trim().toLowerCase();let L;const T=document.body.dataset.tab;
 if(T==="map"){document.body.dataset.pick="";$("favBd").textContent=favs.size||"";mapTab();return;}
 const N=T==="near"?st.near:null;const NB=st.near;D.forEach(d=>{d.dk=NB&&d.lat!=null?km(NB.lat,NB.lng,d.lat,d.lng):null;});
 const B=T==="browse";
@@ -842,11 +848,11 @@ $("vtog").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!
 $("list").addEventListener("click",e=>{const w=e.target.closest("[data-walk]");if(w){e.stopPropagation();if(MC)walkTo(MC[0],MC[1]);return;}const g=e.target.closest("[data-go]");if(!g)return;goTo=+g.dataset.go;VIEW="card";ls.set("jf-view",VIEW);render();$("list").scrollIntoView({block:"start",behavior:"smooth"});});
 $("list").addEventListener("change",e=>{const s=e.target.closest(".daysel");if(!s)return;const v=+s.value;if(v)PL.a[s.dataset.dayOf]=v;else delete PL.a[s.dataset.dayOf];savePL();if(st.day!==0)render();else renderPlan();toast(v?`${v}일차에 넣었어요`:"날짜 미정으로 옮겼어요");});
 /* 찜 카드 꾹 눌러 → "여기로" 칸을 눌러 순서 바꾸기 (일차 탭 전용, 끌기 없음, 라이브러리 없음) */
-let PD=null,MV=null,SWALLOW=0;
+let PD=null,MV=null,MD=null,SWALLOW=0;
 const mvExit=()=>{if(PD){clearTimeout(PD.tm);PD=null;}if(!MV)return;const c=MV.c;MV=null;c.classList.remove("rz");c.querySelectorAll(".slot").forEach(e=>e.remove());c.querySelectorAll(".dg").forEach(k=>k.classList.remove("dg"));c.style.removeProperty("--cw");c.style.removeProperty("--ch");const b=$("mvbar");if(b)b.remove();};
 const mvStart=()=>{const p=PD;PD=null;if(!p||!p.c.isConnected||MV)return;const{c,el}=p,kids=[...c.children],x=c.classList.contains("rail"),from=kids.indexOf(el);if(kids.length<2||from<0)return;
  if(x){c.style.setProperty("--cw",el.offsetWidth+"px");c.style.setProperty("--ch",el.offsetHeight+"px");}
- MV={c,from,day:st.day};SWALLOW=Date.now()+700;c.classList.add("rz");el.classList.add("dg");
+ MV={c,from,day:st.day,p,down:true};SWALLOW=Date.now()+700;c.classList.add("rz");el.classList.add("dg");
  const mk=k=>{const s=document.createElement(x?"div":"li");s.className="slot";s.innerHTML=`<button type="button" class="bt bt-em" data-slot="${k}">여기로</button>`;return s;};
  kids.forEach((k,j)=>{if(j!==from&&j!==from+1)c.insertBefore(mk(j),k);});if(from!==kids.length-1)c.appendChild(mk(kids.length));
  const bar=document.createElement("div");bar.id="mvbar";bar.setAttribute("role","status");bar.innerHTML=`<span>옮길 자리를 고르세요</span><button type="button" class="bt" id="mvCancel">취소</button>`;document.body.appendChild(bar);
@@ -859,10 +865,47 @@ const mvApply=k=>{const m=MV;if(!m||!m.c.isConnected||m.day!==st.day){mvExit();r
  document.querySelectorAll("#list [data-rid]").forEach(e=>{const o=old[e.dataset.rid];if(!o||!e.animate)return;const n=e.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if((Math.abs(dx)>1||Math.abs(dy)>1)&&Math.abs(dx)<3000&&Math.abs(dy)<3000)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:260,easing:"cubic-bezier(.22,.61,.36,1)"});});
  toast(`${t+1}번째로 옮겼어요`);};
 $("list").addEventListener("pointerdown",e=>{if(MV||PD||e.button>0)return;const c=e.target.closest("[data-rz]");if(!c||e.target.closest("select,summary,.btn,.lh"))return;const el=[...c.children].find(k=>k.contains(e.target));if(!el)return;
- PD={c,el,id:e.pointerId,x0:e.clientX,y0:e.clientY,tm:setTimeout(mvStart,250)};});
-document.addEventListener("pointermove",e=>{if(PD&&e.pointerId===PD.id&&Math.hypot(e.clientX-PD.x0,e.clientY-PD.y0)>8){clearTimeout(PD.tm);PD=null;}});
-const pdOff=e=>{if(PD&&e.pointerId===PD.id){clearTimeout(PD.tm);PD=null;}};
-document.addEventListener("pointerup",pdOff);document.addEventListener("pointercancel",pdOff);
+ PD={c,el,id:e.pointerId,mouse:e.pointerType==="mouse",x0:e.clientX,y0:e.clientY,tm:setTimeout(mvStart,250)};});
+/* ===== 마우스로 끌어서 순서 바꾸기 (PC 마우스 전용: pointerType==="mouse"). 터치·펜은 위의 꾹 눌러 옮기기 그대로 =====
+ 5px 이상 움직이면 끌기 시작(그 전에 떼면 그냥 클릭). 이웃 카드는 transform으로 비켜 서고(250ms), 놓을 때만 jf-plan에 저장·다시 그림.
+ 자동 스크롤은 가장자리 근처에서만 느리게(프레임당 최대 6px), 스크롤 범위는 시작 때 고정·카드는 목록 안에 가둬 페이지가 늘어나지 않음. */
+const mdClean=d=>{cancelAnimationFrame(d.raf);d.line.remove();d.kids.forEach(k=>{k.style.transform="";k.style.transition="";k.classList.remove("dg");});d.c.classList.remove("md");document.body.classList.remove("mdrag");};
+const mdAbort=()=>{if(!MD)return;const d=MD;MD=null;mdClean(d);};
+const mdStart=(p,e)=>{const{c,el}=p,kids=[...c.children].filter(k=>k.dataset.rid),from=kids.indexOf(el);if(kids.length<2||from<0)return;
+ const x=c.classList.contains("rail"),cr=c.getBoundingClientRect(),rs=kids.map(k=>k.getBoundingClientRect());
+ const off=rs.map(r=>x?r.left-cr.left+c.scrollLeft:r.top-cr.top),sz=rs.map(r=>x?r.width:r.height);
+ const pos=ev=>{const r=c.getBoundingClientRect();return x?ev.clientX-r.left+c.scrollLeft:ev.clientY-r.top;};
+ const line=document.createElement("div");line.className="dline";line.style.cssText=x?"top:0;bottom:0;width:3px":"left:0;right:0;height:3px";
+ MD={c,el,kids,from,x,off,sz,gap:off[1]-off[0]-sz[0],pos,p0:pos(e),px:e.clientX,py:e.clientY,t:from,id:e.pointerId,day:st.day,line,
+  maxX:Math.max(0,c.scrollWidth-c.clientWidth),maxY:Math.max(0,document.documentElement.scrollHeight-innerHeight)};
+ c.classList.add("md");document.body.classList.add("mdrag");c.appendChild(line);el.classList.add("dg");el.style.transition="none";
+ try{el.setPointerCapture(e.pointerId);}catch(_){}
+ MD.raf=requestAnimationFrame(mdTick);};
+const mdTick=()=>{const d=MD;if(!d)return;if(!d.c.isConnected){mdAbort();return;}
+ let v=0;
+ if(d.x){const r=d.c.getBoundingClientRect(),z=48;if(d.px<r.left+z)v=-(r.left+z-d.px)/z;else if(d.px>r.right-z)v=(d.px-(r.right-z))/z;v=Math.max(-1,Math.min(1,v))*6;if(v)d.c.scrollLeft=Math.max(0,Math.min(d.maxX,d.c.scrollLeft+v));}
+ else{const z=64;if(d.py<z)v=-(z-d.py)/z;else if(d.py>innerHeight-z)v=(d.py-(innerHeight-z))/z;v=Math.max(-1,Math.min(1,v))*6;if(v)scrollTo(0,Math.max(0,Math.min(d.maxY,scrollY+v)));}
+ const n=d.kids.length,f=d.from,en=i=>d.off[i]+d.sz[i],lo=d.off[0]-d.off[f],hi=en(n-1)-en(f);
+ const tr=Math.max(lo,Math.min(hi,d.pos({clientX:d.px,clientY:d.py})-d.p0)),ax=d.x?"X":"Y";
+ d.el.style.transform=`translate${ax}(${tr}px)`;
+ const mid=d.off[f]+tr+d.sz[f]/2;let t=0;for(let j=0;j<n;j++)if(j!==f&&d.off[j]+d.sz[j]/2<mid)t++;
+ if(t!==d.t){d.t=t;const sh=d.sz[f]+d.gap;d.kids.forEach((k,j)=>{if(j===f)return;const s=f<t&&j>f&&j<=t?-sh:f>t&&j>=t&&j<f?sh:0;k.style.transform=s?`translate${ax}(${s}px)`:"";});
+  const ls=(t>f?en(t)-d.sz[f]:d.off[t])-Math.max(2,d.gap/2)-1.5;d.line.style[d.x?"left":"top"]=ls+"px";}
+ d.raf=requestAnimationFrame(mdTick);};
+const mdEnd=cancel=>{const d=MD;if(!d)return;MD=null;cancelAnimationFrame(d.raf);SWALLOW=Date.now()+350;d.line.remove();
+ if(cancel||d.t===d.from||d.day!==st.day){d.el.style.transition="transform .2s var(--ease)";d.kids.forEach(k=>{k.style.transform="";});setTimeout(()=>mdClean(d),220);return;}
+ const f=d.from,t=d.t,fin=(t>f?d.off[t]+d.sz[t]-d.sz[f]:d.off[t])-d.off[f];
+ d.el.style.transition="transform .18s var(--ease)";d.el.style.transform=`translate${d.x?"X":"Y"}(${fin}px)`;
+ setTimeout(()=>{const ids=d.kids.map(k=>k.dataset.rid);ids.splice(t,0,ids.splice(f,1)[0]);const vis=new Set(ids);
+  PL.o[d.day]=ids.concat((PL.o[d.day]||[]).filter(id=>!vis.has(id)));savePL();goTo=VIEW==="card"?t:null;render();toast(`${t+1}번째로 옮겼어요`);},190);};
+document.addEventListener("pointermove",e=>{
+ if(MD){if(e.pointerId===MD.id){MD.px=e.clientX;MD.py=e.clientY;}return;}
+ if(PD&&e.pointerId===PD.id){const m=Math.hypot(e.clientX-PD.x0,e.clientY-PD.y0);
+  if(PD.mouse&&m>5){clearTimeout(PD.tm);const p=PD;PD=null;mdStart(p,e);}
+  else if(!PD.mouse&&m>8){clearTimeout(PD.tm);PD=null;}}
+ else if(MV&&MV.down&&MV.p.mouse&&e.pointerId===MV.p.id&&Math.hypot(e.clientX-MV.p.x0,e.clientY-MV.p.y0)>5){const p=MV.p;mvExit();mdStart(p,e);}});
+const pdOff=e=>{if(PD&&e.pointerId===PD.id){clearTimeout(PD.tm);PD=null;}if(MV&&MV.p&&e.pointerId===MV.p.id)MV.down=false;};
+document.addEventListener("pointerup",e=>{if(MD&&e.pointerId===MD.id)mdEnd(false);pdOff(e);});document.addEventListener("pointercancel",e=>{if(MD&&e.pointerId===MD.id)mdEnd(true);pdOff(e);});
 document.addEventListener("click",e=>{if(!MV)return;const stop=()=>{e.stopPropagation();e.preventDefault();};
  if(Date.now()<SWALLOW){stop();return;}
  const sl=e.target.closest("[data-slot]");if(sl){stop();mvApply(+sl.dataset.slot);return;}
@@ -870,7 +913,7 @@ document.addEventListener("click",e=>{if(!MV)return;const stop=()=>{e.stopPropag
  if(e.target.closest(".rz>*")){stop();return;}
  if(e.target.closest(".dnav"))return; /* 이전/다음 화살표는 옮기기 모드를 유지한 채 목록만 넘김 */
  mvExit();},true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&MV)mvExit();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(MD)mdEnd(true);else if(MV)mvExit();});
 $("list").addEventListener("contextmenu",e=>{if(MV||PD)e.preventDefault();});
 $("list").addEventListener("dragstart",e=>{if(e.target.closest("[data-rz]"))e.preventDefault();});
 $("list").addEventListener("click",e=>{if(Date.now()<SWALLOW){e.stopPropagation();e.preventDefault();}},true);
