@@ -160,7 +160,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .empty button{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:color-mix(in srgb,#191f28 92%,transparent);color:#fff;padding:10px 16px;border-radius:14px;backdrop-filter:blur(8px);box-shadow:var(--sh2);font-size:15px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease);z-index:9;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+@supports (-webkit-touch-callout:none){.dw input,.nsel select,textarea{font-size:16px!important}}
 details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summary{display:inline-block;cursor:pointer;list-style:none;padding:2px 8px;border:1px solid var(--line);border-radius:999px}details.info summary::-webkit-details-marker{display:none}details.info p{margin:6px 0 0;font-size:12px}details.info a{color:inherit}
 .marq{flex:1 1 120px;min-width:0;height:40px;overflow:hidden;align-self:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .mq{display:flex;gap:10px;width:max-content;height:100%;align-items:center;animation:mqs 38s linear infinite}
@@ -402,6 +402,11 @@ body :is(.geo,.btn.geo2){min-height:var(--bt-h)}
 .mctl{margin-top:6px}.mdays{margin-top:5px}
 .meta{margin-top:12px}
 }
+/* 선택칸(입력·셀렉트) 글씨 = 버튼 글씨(14px/600)와 동일. 보이지 않는 겹침용 input/select(.dw input,.nsel select)는 iOS 확대 방지로 16px 유지.
+   새 입력칸/셀렉트도 이 규칙을 따르세요(별도 font-size 금지). */
+body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv){font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0}
+/* 찜 탭: 크게/목록 줄과 일차 칩 줄이 붙어 겹쳐 보이던 문제 → 칩 줄 위 간격 */
+#plan .prow{margin-top:8px}
 </style>
 </head>
 <body>
