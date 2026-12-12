@@ -437,6 +437,9 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 .md>.dg{position:relative;z-index:5;box-shadow:var(--sh2)}
 .md>*:not(.dg):not(.dline){transition:transform .25s cubic-bezier(.22,.61,.36,1)}
 .dline{position:absolute;background:var(--acc);border-radius:2px;z-index:6;pointer-events:none}
+/* 옮기는 카드 경계선: 크기가 변하지 않게 box-shadow 링(2px 강조색) + 부드러운 그림자. 꾹 눌러 옮기기(.rz)·마우스 끌기(.md) 공통 */
+.rz>.dg,.md>.dg{box-shadow:0 0 0 2px var(--acc),var(--sh2)}
+.lst.rz>li.dg,.lst.md>li.dg{border-radius:14px}
 </style>
 </head>
 <body>
