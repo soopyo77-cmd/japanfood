@@ -157,6 +157,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:color-mix(in srgb,#191f28 92%,transparent);color:#fff;padding:10px 16px;border-radius:14px;backdrop-filter:blur(8px);box-shadow:var(--sh2);font-size:15px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease);z-index:9;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summary{display:inline-block;cursor:pointer;list-style:none;padding:2px 8px;border:1px solid var(--line);border-radius:999px}details.info summary::-webkit-details-marker{display:none}details.info p{margin:6px 0 0;font-size:12px}details.info a{color:inherit}
 #rateRf{position:relative}#rateRf::after{content:"";position:absolute;inset:-9px}
 .nmini{display:none;align-items:center;justify-content:space-between;gap:10px}
 .nsel{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;height:40px;padding:0 12px;border-radius:12px;background:var(--alt);cursor:pointer}
@@ -369,7 +370,7 @@ input,select{min-height:40px;padding:7px 11px}
 </div></main>
 <footer class="band"><div class="wrap">
   <p>블로그·여행 매거진·SNS·구글 지도에서 자주 소개된 가게를 골랐어요. 가격은 1인 기준 대략이고, 영업시간과 가격은 바뀔 수 있으니 방문 전에 구글 지도에서 확인해 주세요.</p>
-  <p style="font-size:12px">음식 그림: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> (CC BY 4.0)</p>
+  <details class="info"><summary>정보</summary><p>음식 그림: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> © Twitter, Inc. and other contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="show" id="show" role="dialog" aria-modal="true" aria-label="크게 보기"><button class="btn x" id="showX">닫기</button><div class="j" id="sj" lang="ja"></div><div class="r" id="sr"></div><div class="k" id="sk"></div></div>
