@@ -8,7 +8,8 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -43,7 +44,7 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Pretendard
 header{padding-top:clamp(24px,4vw,48px);padding-bottom:8px}
 .hd{display:flex;flex-direction:column;gap:18px;align-items:stretch}
 h1.logo{display:flex;align-items:center;gap:.28em;flex-wrap:wrap;margin:0 0 8px;font:400 clamp(34px,5vw,48px)/1.05 "Jua","Pretendard Variable",sans-serif;letter-spacing:-.01em}
-h1.logo .tile{display:inline-grid;place-items:center;width:1.12em;height:1.12em;border-radius:.28em;background:var(--acc);color:#fff;font:700 .82em/1 "Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;box-shadow:0 4px 14px rgb(49 130 246/.35);transform:rotate(-6deg)}
+h1.logo .tile svg{width:74%;height:74%;display:block}h1.logo .tile{display:inline-grid;place-items:center;width:1.12em;height:1.12em;border-radius:.28em;background:var(--acc);color:#fff;font:700 .82em/1 "Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;box-shadow:0 4px 14px rgb(49 130 246/.35);transform:rotate(-6deg)}
 h1.logo .jp{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;letter-spacing:.02em}
 h1.logo small{font:400 .34em "Jua",sans-serif;color:var(--mute);letter-spacing:.04em;align-self:flex-end;margin:0 0 .45em .15em}
 @keyframes tilepop{0%{opacity:0;transform:rotate(-40deg) scale(.3)}70%{transform:rotate(4deg) scale(1.08)}100%{opacity:1;transform:rotate(-6deg)}}
@@ -147,10 +148,11 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .ic[aria-pressed=true]{color:#fff;background:#ffb800}
 .ic[aria-pressed=true] path{fill:currentColor;stroke:currentColor}
 .card{position:relative}.card .top{padding-right:40px;min-height:24px}
-.rib{position:absolute;top:0;right:18px;width:34px;height:48px;border:0;padding:9px 0 0;margin:0;background:light-dark(#d1d6db,#3a404a);color:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:flex;justify-content:center;align-items:flex-start;cursor:pointer;transition:background .2s,height .2s var(--ease)}
-.rib svg{width:16px;height:16px}
-.nmr>.fic{margin-top:20px;flex:0 0 auto}
-.rib[aria-pressed=true]{background:#ffb800;height:54px}.rib[aria-pressed=true] path{fill:currentColor;stroke:currentColor}
+.rib{position:absolute;top:0;right:24px;width:44px;height:46px;border:0;padding:0;margin:0;background:none;color:#fff;cursor:pointer;display:flex;justify-content:center;align-items:flex-start}
+.rib::before{content:"";position:absolute;top:0;left:10px;width:24px;height:34px;background:light-dark(#d1d6db,#3a404a);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);transition:background .2s,height .2s var(--ease)}
+.rib svg{position:relative;width:12px;height:12px;margin-top:7px}
+.nmr>.fic{margin-top:4px;flex:0 0 auto;width:52px;height:52px;border-radius:16px}.nmr>.fic img{width:36px;height:36px}
+.rib[aria-pressed=true]::before{background:#ffb800;height:38px}.rib[aria-pressed=true] path{fill:currentColor;stroke:currentColor}
 .rib:active{transform:translateY(2px)}
 .empty{text-align:center;padding:50px 16px;color:var(--mute);background:var(--card);border-radius:20px;box-shadow:var(--sh1);margin-top:12px}
 .empty button{margin-top:10px}
@@ -246,7 +248,7 @@ input,select{min-height:40px;padding:7px 11px}
 .hlink{color:inherit;text-decoration:none}
 .hlink::after{content:" ›";color:var(--mute);font-weight:500}
 .hrs .hl,.hrs .hn{display:block}
-.card{padding:14px 16px 12px;gap:7px}
+.card{padding:14px 16px 12px;gap:7px}.rib{right:20px}
 .card h3{font-size:18.5px}
 .card .ja{font-size:13px;margin-top:1px}
 .card p{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -285,7 +287,7 @@ input,select{min-height:40px;padding:7px 11px}
 <header class="band">
   <div class="wrap hd">
     <div>
-      <h1 class="logo"><span class="tile" lang="ja" aria-hidden="true">食</span><span class="jp" lang="ja">もぐもぐ</span><small>일본 맛집 추천</small></h1>
+      <h1 class="logo"><span class="tile" aria-hidden="true"><svg viewBox="-30 -30 1060 1060"><path fill="#fff" stroke="#fff" stroke-width="44" stroke-linejoin="round" d="M442.7 658.8Q564.6 897.9 918.7 978.6L967.3 905.3Q790.5 873.1 681.3 809.2Q785.8 746.4 892.9 657.8L828 608.2Q823.2 612.4 807.9 627.2Q790.5 643.5 778.4 654.6V326.9Q838.5 366 952.5 420.3L1000 349.6Q704.5 231.4 532.5 9.2H441.7Q295 249.3 0 380.2L48.5 445.1Q121.9 408.2 207.4 352.8V893.1Q159.9 901.6 71.2 914.8L102.4 990.8Q348.8 946.4 553 887.9L545.6 826.1Q450.7 848.8 282.8 880.5V658.8ZM738.3 301.1H530.3V196.6H455.9V301.1H280.7Q410 200.3 490.2 77.3Q591.6 202.9 738.3 301.1ZM701.8 506.9V595H282.8V506.9ZM701.8 363.9V446.2H282.8V363.9ZM520.8 658.8H773.1Q710.8 714.8 625.9 771.2Q560.9 720.6 520.8 658.8Z"/></svg></span><span class="jp" lang="ja">もぐもぐ</span><small>일본 맛집 추천</small></h1>
       <p>삿포로부터 오키나와까지<br>블로그와 매거진에 가장 많이 나온 맛집만 골랐어요.</p>
     </div>
     <div class="stat" id="stat"></div>
