@@ -141,6 +141,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .trip{margin-top:10px;font-size:13px}body:not([data-tab=near]) .trip{display:none}.trip .tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.trip input[type=date]{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.trip .er{color:#f04452;flex-basis:100%}.trip .tx{color:var(--mute)}.cw{font-size:11.5px;font-weight:600;color:#f04452;background:color-mix(in srgb,#f04452 10%,var(--card));padding:2px 8px;border-radius:8px}.cw.q{color:var(--mute);background:var(--alt)}.hol{margin:6px 2px 0;font-size:12px;color:var(--mute)}
+.foot .btns{flex:1}.foot .btns .btn:not(.hrt){flex:1 1 0;justify-content:center;min-width:0}
 .btn{appearance:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--alt);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;transition:background .2s var(--ease),transform .15s var(--ease)}
 .btn:hover{background:color-mix(in srgb,var(--ink) 9%,var(--alt))}
 .btn.map{background:var(--acc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
