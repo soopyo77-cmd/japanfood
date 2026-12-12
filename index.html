@@ -101,6 +101,8 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 4px 20px;margin:0 -4px;scroll-padding-left:4px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail>.card{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.rail:has(>.card){gap:12px}.rail>.card{flex-basis:calc(100% - 30px)}.rail>.card:only-child{flex-basis:100%}
+@media(min-width:900px){body:not([data-tab=talk]) #list:has(>.rail>.card){max-width:1144px}.rail:has(>.card){gap:24px}.rail>.card,.rail>.card:only-child{flex-basis:calc(50% - 12px)}}
 .swipe{font-size:13px;color:var(--mute);text-align:center;margin:0}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh1);padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -1264,7 +1266,7 @@ if(VIEW==="map"){mapView(L,T);}
 else if(VIEW==="list"){const lk=[T,st.city,st.area,q,st.cat,st.p,[...st.sit].join(","),st.fav,st.day,N?N.label:""].join("|");if(lk!==LKEY){LIM=PG;LKEY=lk;}const tot=L.length,sh=Math.min(LIM,tot),more=tot-sh;$("list").innerHTML=`${tot>PG?`<p class="lcnt">전체 <b>${tot}</b>곳 중 <b>${sh}</b>곳</p>`:""}<ul class="lst">${L.slice(0,sh).map((d,i)=>`<li><button type="button" data-go="${i}">${icon(d,"sm")}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1].replace(/^약\s*/,"").replace(/^([\d,]+)~[\d,]+원$/,"$1원~")}</span><span class="s"><b>${esc(d.area)}</b>${d.rt?`<i class="rvs">★${d.rt.toFixed(1)}</i>`:""}${d.dk!=null&&d.dk<=30?`<i class="ld">${lstD(d.dk)}</i>`:`<i>${esc(d.cat)}</i>`}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}" title="일본 시간 기준">${opH(d).replace(/<small class="chk">.*?<\/small>/,"")}</span>`:"<span></span>"}</button><button type="button" class="lh" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}</button></li>`).join("")}</ul>${more>0?`<button type="button" class="lmore" id="lmore">${Math.min(PG,more)}곳 더 보기 <small>· ${more}곳 남음</small></button>`:""}`;}
 else{$("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹</button><button class="btn" id="next" aria-label="다음 가게">›</button></div></div>
 <div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게</p>`;
-const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+24:1};
+const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+(parseFloat(getComputedStyle(rail).columnGap)||0):1};
 const upd=()=>{const i=Math.min(L.length-1,Math.round(rail.scrollLeft/step()));const end=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4;$("pos").innerHTML=`<b>${end?L.length:i+1}</b> / ${L.length}곳`;$("prev").disabled=rail.scrollLeft<4;$("next").disabled=end;};
 rail.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});
 const go=dir=>rail.scrollBy({left:dir*step(),behavior:"smooth"});
