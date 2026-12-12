@@ -545,8 +545,8 @@ const setTrip=(s,e)=>{if(!isoOk(s)||!isoOk(e))return "시작일과 종료일을 
  PL.s=s;PL.e=e;PL.n=n;Object.keys(PL.a).forEach(id=>{if(PL.a[id]>n)delete PL.a[id]});if(PL.o)Object.keys(PL.o).forEach(k=>{if(+k>n)delete PL.o[k]});if(st.day>n)st.day=0;savePL();return "";};
 let TRIP_OPEN=false;
 const renderTrip=()=>{const el=$("trip");if(!el)return;const has=PL.s&&isoOk(PL.s)&&PL.e&&isoOk(PL.e);
- let h=`<button class="chip" id="tripBtn" type="button" aria-expanded="${TRIP_OPEN}">🗓 ${has?`${tripDate(PL.s)} ~ ${tripDate(PL.e)} · ${PL.n}일`:"여행 날짜 정하기 (선택)"}</button>`;
- if(TRIP_OPEN)h+=`<div class="tf"><label>시작 <input type="date" id="tripS" value="${has?PL.s:""}"></label><label>종료 <input type="date" id="tripE" value="${has?PL.e:""}"></label><button class="chip" id="tripOk" type="button">적용</button>${has?`<button class="chip" id="tripNo" type="button">날짜 지우기</button>`:""}<span class="er" id="tripEr" role="alert"></span><span class="tx">정하면 찜 탭의 일차가 자동으로 만들어져요.</span></div>`;
+ let h=`<button class="chip" id="tripBtn" type="button" aria-expanded="${TRIP_OPEN}">📅 ${has?`${tripDate(PL.s)} ~ ${tripDate(PL.e)} · ${PL.n}일`:"여행 날짜 정하기 (선택)"}</button>`;
+ if(TRIP_OPEN)h+=`<div class="tf"><label>📅 시작 <input type="date" id="tripS" value="${has?PL.s:""}"></label><label>📅 종료 <input type="date" id="tripE" value="${has?PL.e:""}"></label><button class="chip" id="tripOk" type="button">적용</button>${has?`<button class="chip" id="tripNo" type="button">날짜 지우기</button>`:""}<span class="er" id="tripEr" role="alert"></span><span class="tx">정하면 찜 탭의 일차가 자동으로 만들어져요.</span></div>`;
  el.innerHTML=h;};
 renderTrip();
 $("trip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
