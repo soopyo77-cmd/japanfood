@@ -165,7 +165,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .btn.geo2{flex:none;min-height:40px;gap:6px;padding:0 12px}
 body[data-tab=near][data-near="1"] #nearBand{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:saturate(1.8) blur(16px);-webkit-backdrop-filter:saturate(1.8) blur(16px);padding-top:4px;padding-bottom:4px}
 body[data-near="1"] .near:not(.open){padding:8px;margin:4px 0}body[data-near="1"] .near:not(.open)>:not(.nmini){display:none}body[data-near="1"] .near:not(.open)>.nmini{display:flex}
-body[data-tab=near] #stat,body[data-tab=near][data-near="1"] header .hd p{display:none}
+body[data-tab=near][data-near="1"] header .hd p{display:none}
 body[data-tab=near]:not([data-near="1"]) :is(.meta,#list){display:none}
 .lst li{display:flex;align-items:center}.lst li>button[data-go]{flex:1;min-width:0}
 .lst li>button[data-go]{padding-right:4px}.lst .lh:hover{background:none}.lst .lh{flex:none;width:34px;height:44px;display:grid;place-items:center;padding:0;color:var(--mute);border-radius:12px}.lst .lh svg{width:19px;height:19px;transition:transform .25s var(--ease)}
@@ -184,7 +184,8 @@ footer p{margin:0 0 6px;max-width:72ch}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px)}
 body[data-tab=near] :is(.citybar,#tools),body[data-tab=browse] #nearBand,body[data-tab=saved] :is(#nearBand,.citybar,#tools),body[data-tab=talk] :is(#nearBand,.citybar,#tools,.meta,#list){display:none}
-body:is([data-tab=saved],[data-tab=talk],[data-tab=browse]) #stat{display:none}
+body:is([data-tab=saved],[data-tab=talk]) #stat{display:none}
+.stat{gap:8px!important;margin-top:2px}.stat>div{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:7px 6px!important;border-radius:14px!important}.stat b{display:inline!important;font-size:18px!important;line-height:1.2!important}.stat span{font-size:12.5px!important}
 body:not([data-tab=near]) header .hd p{display:none}
 #fpanel{display:none}#tools.fo #fpanel{display:block}
 #fpanel>.row{margin-top:8px}#prow select{min-height:34px;height:34px;font-size:13px;padding:0 10px;border-radius:10px;width:auto}
