@@ -170,6 +170,10 @@ body:not([data-tab=near]) header .hd p{display:none}
 .lst button:hover{background:var(--alt)}
 .cimg{display:block;width:calc(100% + 32px);margin:-14px -16px 2px;aspect-ratio:16/6.5;object-fit:cover;border-radius:20px 20px 0 0;background:var(--alt)}
 .card.hasimg p{-webkit-line-clamp:2}
+.cimg.ph,.lth.ph{display:grid;place-items:center;background:linear-gradient(135deg,var(--acc-soft),var(--alt));color:var(--acc);font-weight:700;text-align:center;overflow:hidden}
+.card>.cimg.ph{width:calc(100% + 32px);max-width:none;flex:none}
+@media(min-width:601px){.card>.cimg.ph{width:calc(100% + 40px)}}
+.cimg.ph span{font-size:18px;padding:0 16px}.lth.ph span{font-size:10.5px;line-height:1.2;padding:2px;word-break:keep-all}
 @media(min-width:601px){.cimg{width:calc(100% + 40px);margin:-20px -20px 2px}}
 .lst button.hp{grid-template-columns:52px 1fr auto}.lst .lth{grid-row:1/3;width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--alt)}
 .cred{font-size:12.5px;color:var(--mute)}.cred summary{cursor:pointer}
@@ -748,7 +752,8 @@ return{status,parse,nextIn};})();
 const byId=new Map(D.map(d=>[d.id,d]));
 /* 사진 (가고시마 시범): 음식 종류별 무료 라이선스 사진, img/ 폴더 */
 const PIC={"天文館むじゃき":"shirokuma","豚とろ 天文館本店":"ramen","黒かつ亭 中央駅本店":"","ラーメン専門 こむらさき":"ramen","山形屋 7階 大食堂":"yakisoba","熊襲亭":"kaiseki","ラーメン 小金太":"ramen","JA鹿児島県経済連直営店 華蓮鹿児島店":"steak","鹿児島ラーメン 我流風 天文館本店":"ramen","のり一":"ramen","くろいわラーメン 本店":"ramen"};
-const picOf=d=>PIC[d.mq]?`img/${PIC[d.mq]}.webp`:"";
+const picOf=d=>PIC[d.mq]?`img/${PIC[d.mq]}.webp`:"";const hasFrame=d=>d.city==="kagoshima";
+const frame=(d,cls)=>picOf(d)?`<img class="${cls}" src="${picOf(d)}" alt="${cls==="cimg"?esc(d.mk)+" 예시 사진":""}" loading="lazy" decoding="async">`:`<div class="${cls} ph" aria-hidden="true"><span>${esc(d.mk.split(",")[0])}</span></div>`;
 const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
 const updOpen=()=>document.querySelectorAll(".opn[data-id]").forEach(e=>{const d=byId.get(e.dataset.id);if(!d)return;e.className="opn "+opK(d);e.innerHTML=opH(d);});
@@ -798,7 +803,7 @@ $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");
   try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}return;}
  if(b.id==="shrAdd"){const S=st.share;if(S.n>PL.n)PL.n=S.n;S.items.forEach(({d,day})=>{favs.add(d.id);if(day&&!dayOf(d))PL.a[d.id]=day;});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
  if(b.id==="shrNo"){st.share=null;render();}});
-const card=d=>`<article class="card${picOf(d)?" hasimg":""}">${picOf(d)?`<img class="cimg" src="${picOf(d)}" alt="${esc(d.mk)} 예시 사진" loading="lazy" decoding="async" onerror="this.remove()">`:""}
+const card=d=>`<article class="card${hasFrame(d)?" hasimg":""}">${hasFrame(d)?frame(d,"cimg"):""}
 <div class="top"><div class="tag"><span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span>${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}</div>
 <button class="ic" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${star}</button></div>
 <div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div>${OH.status(d.hours)?`<div class="opn ${opK(d)}" data-id="${esc(d.id)}" title="일본 시간 기준">${opH(d)}</div>`:""}</div>
@@ -822,7 +827,7 @@ if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 �
 $("list").innerHTML=`<div class="empty">${msg}${B?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
 else{if(B&&st.city!=="all"){const A=[];L.forEach(d=>{if(!A.includes(d.area))A.push(d.area)});L=L.map((d,i)=>[d,i]).sort((a,b)=>A.indexOf(a[0].area)-A.indexOf(b[0].area)||a[1]-b[1]).map(x=>x[0]);}
 if(B||(T==="saved"&&st.day<=0)){const R={open:0,soon:1,before:2};const rk=d=>R[opK(d)]??3;L=L.map((d,i)=>[d,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);}
-if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}"${picOf(d)?' class="hp"':""}>${picOf(d)?`<img class="lth" src="${picOf(d)}" alt="" loading="lazy" onerror="this.remove()">`:""}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1]}</span><span class="s">${esc(d.area)} · ${esc(d.cat)}${d.dk!=null?" · "+fmtD(d.dk).split(" · ")[0]:""}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d)}</span>`:"<span></span>"}</button></li>`).join("")}</ul>`;}
+if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}"${hasFrame(d)?' class="hp"':""}>${hasFrame(d)?frame(d,"lth"):""}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1]}</span><span class="s">${esc(d.area)} · ${esc(d.cat)}${d.dk!=null?" · "+fmtD(d.dk).split(" · ")[0]:""}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d)}</span>`:"<span></span>"}</button></li>`).join("")}</ul>`;}
 else{$("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹</button><button class="btn" id="next" aria-label="다음 가게">›</button></div></div>
 <div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게</p>`;
 const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+24:1};
