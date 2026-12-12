@@ -806,7 +806,7 @@ const card=d=>`<article class="card">
 <dl class="facts">${d.dk!=null?`<dt>거리</dt><dd><span class="dist">${fmtD(d.dk)}</span></dd>`:""}<dt>가격</dt><dd>${wonP(d.price)}</dd>${d.addr?`<dt>주소</dt><dd class="addr">${esc(d.addr)}</dd>`:""}<dt>영업</dt><dd class="hrs">${hrsH(d.hours)}</dd>${d.tip?`<dt>팁</dt><dd>${esc(d.tip)}</dd>`:""}</dl>
 <div class="local"><div><span class="k">추천 메뉴</span> ${esc(d.mk)} <span lang="ja">(${esc(d.mj)})</span></div>
 <div><div class="k">주문할 때 이렇게</div><div class="jp" lang="ja">${esc(d.pj)}</div><div><span class="pr">${esc(d.pp)}</span> · ${esc(d.pk)}</div></div></div>
-<div class="foot"><div class="btns"><button class="btn" data-copy="${esc(d.ja)}">일본어 이름 복사</button><button class="btn hrt" type="button" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}<span>찜</span></button><a class="btn map" href="${gmap(d)}" target="_blank" rel="noopener">구글 지도 ›</a></div></div>
+<div class="foot"><div class="btns"><button class="btn" data-copy="${esc(d.ja)}">일본어 이름 복사</button><a class="btn map" href="${gmap(d)}" target="_blank" rel="noopener">구글 지도 ›</a><button class="btn hrt" type="button" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}<span>찜</span></button></div></div>
 </article>`;
 let VIEW=ls.get("jf-view","card"),goTo=null;
 const render=()=>{const q=st.q.trim().toLowerCase();let L;const T=document.body.dataset.tab;
