@@ -180,7 +180,7 @@ details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summar
 .mct b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mct span{font-size:12.5px;color:var(--mute);display:flex;gap:6px}.mct em{font-style:normal;font-weight:700;color:var(--ink)}.mct .ld{color:var(--acc);font-weight:600}.mct .opn{margin:0;font-size:12.5px}
 .mcard .lh{appearance:none;border:0;background:none;width:40px;height:40px;display:grid;place-items:center;color:var(--mute);cursor:pointer}.mcard .lh svg{width:22px;height:22px}.mcard .lh[aria-pressed=true]{color:#f04452}.mcard .lh[aria-pressed=true] path{fill:currentColor}
 .mc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc2 .btn{justify-content:center}
-.leaflet-container{font:inherit;background:#f2efe9;word-break:normal;letter-spacing:normal;-webkit-tap-highlight-color:transparent}.leaflet-container img{max-width:none!important;max-height:none!important}.leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}.mapw{-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}#map{touch-action:none}
+.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:1.4}.leaflet-container{font:inherit;background:#f2efe9;word-break:normal;letter-spacing:normal;-webkit-tap-highlight-color:transparent}.leaflet-container img{max-width:none!important;max-height:none!important}.leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}.mapw{-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}#map{touch-action:none}
 #rateRf{position:relative}#rateRf::after{content:"";position:absolute;inset:-9px}
 .nmini{display:none;align-items:center;justify-content:space-between;gap:10px}
 .nsel{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;height:40px;padding:0 12px;border-radius:12px;background:var(--alt);cursor:pointer}
@@ -1306,6 +1306,19 @@ const card=d=>`<article class="card">
 </article>`;
 let VIEW=ls.get("jf-view","card"),goTo=null,MAP=null,LFP=null;let LIM=20,LKEY="";const PG=20;
 const needLF=()=>LFP||(LFP=new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();let n=0;const one=()=>{if(++n===2)ok();};const c=document.createElement("link");c.rel="stylesheet";c.href="leaflet/leaflet.css";c.onload=one;c.onerror=()=>{LFP=null;no();};document.head.appendChild(c);const sc=document.createElement("script");sc.src="leaflet/leaflet.js";sc.onload=one;sc.onerror=()=>{LFP=null;no();};document.head.appendChild(sc);}));
+const ldJS=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=()=>ok();sc.onerror=no;document.head.appendChild(sc);});
+let GLP=null;const needGL=()=>GLP||(GLP=new Promise((ok,no)=>{if(window.maplibregl&&window.L.maplibreGL)return ok();const c=document.createElement("link");c.rel="stylesheet";c.href="leaflet/maplibre-gl.css";document.head.appendChild(c);ldJS("leaflet/maplibre-gl.js").then(()=>ldJS("leaflet/leaflet-maplibre-gl.js")).then(()=>window.L.maplibreGL?ok():no()).catch(e=>{GLP=null;no(e);});}));
+const hasGL=(()=>{let r=null;return()=>{if(r===null){try{const c=document.createElement("canvas");r=!!(c.getContext("webgl2")||c.getContext("webgl"));}catch(e){r=false;}}return r;};})();
+const OSM_A='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const baseMap=(m,Lf)=>{let done=false;const raster=()=>{if(done||MAP!==m)return;done=true;Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:OSM_A}).addTo(m);};
+ if(!hasGL())return raster();
+ needGL().then(()=>{if(MAP!==m)return;const gl=Lf.maplibreGL({style:"https://tiles.openfreemap.org/styles/liberty",localIdeographFontFamily:"'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif",}).addTo(m);const GA='<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · '+OSM_A;m.attributionControl.addAttribution(GA);m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  const g=gl.getMaplibreMap();let ok=false;
+  const fail=()=>{if(ok||done)return;try{m.removeLayer(gl);m.attributionControl.removeAttribution(GA);}catch(e){}raster();};
+  const to=setTimeout(fail,9000);
+  g.on("style.load",()=>{ok=true;clearTimeout(to);const KO=["coalesce",["get","name:ko"],["get","name"]];(g.getStyle().layers||[]).forEach(l=>{if(l.type==="symbol"&&l.layout&&l.layout["text-field"]){try{g.setLayoutProperty(l.id,"text-field",KO);}catch(e){}}});done=true;});
+  g.on("error",()=>{if(!ok)fail();});
+ }).catch(raster);};
 let WID=null,GPS=null,liveM=null,accC=null,wantLive=false;
 const stopLive=keep=>{if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null;}if(!keep){liveM=accC=null;wantLive=false;}};
 const startLive=(m,center)=>{if(!navigator.geolocation){toast("이 브라우저에서는 위치를 쓸 수 없어요");return;}stopLive(true);wantLive=true;const b=$("mloc");if(b&&center&&!GPS)b.classList.add("busy");
@@ -1346,7 +1359,7 @@ const mapView=(Ls,T)=>{if(!navigator.onLine){mapFail("지도는 인터넷이 있
  $("list").innerHTML=`<div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div>`;
  needLF().then(()=>{if(VIEW!=="map"||!$("map"))return;const Lf=window.L;
   const m=MAP=Lf.map("map",{zoomControl:true,attributionControl:true});if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(MAP===m)m.invalidateSize({pan:false});else ro.disconnect();});ro.observe($("map"));}setTimeout(()=>{if(MAP===m)m.invalidateSize({pan:false});},300);
-  Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  baseMap(m,Lf);
   const pts=Ls.filter(d=>d.lat!=null);const route=T==="saved"&&st.day>0;
   pts.forEach((d,i)=>{const k=opK(d),on=k==="open"||k==="soon";
    const ic=Lf.divIcon({className:"mpin"+(on?" on":k?" off":""),html:`<img src="emoji/${icK(d)}.svg" alt="">${route?`<b>${i+1}</b>`:""}`,iconSize:[38,38],iconAnchor:[19,19]});
