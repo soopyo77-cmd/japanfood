@@ -335,6 +335,7 @@ input,select{min-height:40px;padding:7px 11px}
 .rk{font-weight:800;color:#fff;background:var(--acc);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px}
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 .mvs{display:inline-flex;gap:4px;margin-left:auto;flex:0 0 auto}
+.mvr{display:flex;justify-content:flex-end;margin:-2px 0 -4px}.mvr .mv{width:26px;height:20px;font-size:9px}
 .mv{appearance:none;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);width:32px;height:24px;border-radius:8px;font-size:11px;padding:0;cursor:pointer;line-height:1}
 .mv:disabled{opacity:.3;cursor:default}
 .lst .mv{width:30px;height:20px;font-size:10px;display:grid;place-items:center;padding:0;text-align:center;border:1px solid var(--line);background:var(--card)}
@@ -1310,7 +1311,7 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button><button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>${PL.n>1?`<button class="chip" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
   h+=`<div class="acts">${dl.length?`<a href="${dirUrl(dl.slice(0,11))}" target="_blank" rel="noopener">🗺 ${st.day}일차 동선 지도로 보기</a>`:""}<button id="shrMk" type="button">🔗 찜 목록 공유</button></div>`;
-  if(dl.length>1)h+=`<p class="rzh">카드를 꾹 눌러 끌면 순서를 바꿀 수 있어요. 버튼(▲▼ ◀▶)으로도 돼요.${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
+  if(dl.length>1)h+=`<p class="rzh">카드를 꾹 눌러 끌면 순서를 바꿀 수 있어요.${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
  el.innerHTML=h;};
 $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.day!=null){st.day=+b.dataset.day;render();return;}
@@ -1323,7 +1324,7 @@ $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");
   Object.keys(base).forEach(k=>{PL.o[k]=base[k].concat(fresh[k]||[]);});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
  if(b.id==="shrNo"){st.share=null;render();}});
 const card=(d,i)=>`<article class="card" data-rid="${esc(d.id)}">
-<div class="top"><div class="tag">${RZ?`<span class="rk">${i+1}</span>`:""}<span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span>${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}${RZ?mvB(d,i,"x"):""}</div>
+<div class="top"><div class="tag">${RZ?`<span class="rk">${i+1}</span>`:""}<span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span>${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}</div>
 </div>
 <div class="nmr"><div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div>${OH.status(d.hours)?`<div class="opn ${opK(d)}" data-id="${esc(d.id)}" title="일본 시간 기준">${opH(d)}</div>`:""}</div>${icon(d)}</div>
 <p>${esc(d.desc)}</p>
@@ -1332,6 +1333,7 @@ const card=(d,i)=>`<article class="card" data-rid="${esc(d.id)}">
 <div class="local"><div><span class="k">추천 메뉴</span> ${esc(d.mk)} <span lang="ja">(${esc(d.mj)})</span></div>
 <div><div class="k">주문할 때 이렇게</div><div class="jp" lang="ja">${esc(d.pj)}</div><div><span class="pr">${esc(d.pp)}</span> · ${esc(d.pk)}</div></div></div>
 <div class="foot"><div class="btns"><button class="btn" data-copy="${esc(d.ja)}">일본어 이름 복사</button><a class="btn map" href="${gmap(d)}" target="_blank" rel="noopener">구글 지도 ›</a><button class="btn hrt" type="button" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}<span>찜</span></button></div></div>
+${RZ?`<div class="mvr">${mvB(d,i,"x")}</div>`:""}
 </article>`;
 let RZ=false,RZN=0;const mvB=(d,i,ax)=>{const v=ax==="y",k=esc(d.ko);return `<span class="mvs"><button type="button" class="mv" data-mv="-1" data-id="${esc(d.id)}" aria-label="${k} ${v?"위로":"앞으로"}"${i===0?" disabled":""}>${v?"▲":"◀"}</button><button type="button" class="mv" data-mv="1" data-id="${esc(d.id)}" aria-label="${k} ${v?"아래로":"뒤로"}"${i===RZN-1?" disabled":""}>${v?"▼":"▶"}</button></span>`;};
 let VIEW=ls.get("jf-view","card"),goTo=null,MAP=null,LFP=null;let LIM=20,LKEY="";const PG=20;
@@ -1473,7 +1475,7 @@ const rzEnd=cancel=>{if(PD){clearTimeout(PD.tm);PD=null;}const d=DR;if(!d)return
  setTimeout(()=>{const ids=d.kids.map(k=>k.dataset.rid);ids.splice(d.t,0,ids.splice(d.from,1)[0]);const vis=new Set(ids);
   PL.o[d.day]=ids.concat((PL.o[d.day]||[]).filter(id=>!vis.has(id)));savePL();goTo=VIEW==="card"?d.t:null;render();toast(`${d.t+1}번째로 옮겼어요`);},190);};
 $("list").addEventListener("pointerdown",e=>{if(DR||PD||e.button>0)return;const c=e.target.closest("[data-rz]");if(!c||e.target.closest("select,summary,.btn,.lh,.mv"))return;const el=[...c.children].find(k=>k.contains(e.target));if(!el)return;
- PD={c,el,id:e.pointerId,px:e.clientX,py:e.clientY,x0:e.clientX,y0:e.clientY,tm:setTimeout(rzStart,380)};});
+ PD={c,el,id:e.pointerId,px:e.clientX,py:e.clientY,x0:e.clientX,y0:e.clientY,tm:setTimeout(rzStart,250)};});
 document.addEventListener("pointermove",e=>{if(PD&&e.pointerId===PD.id){PD.px=e.clientX;PD.py=e.clientY;if(Math.hypot(e.clientX-PD.x0,e.clientY-PD.y0)>8){clearTimeout(PD.tm);PD=null;}}
  else if(DR&&e.pointerId===DR.id){DR.px=e.clientX;DR.py=e.clientY;}});
 document.addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)rzEnd(false);else if(PD&&e.pointerId===PD.id){clearTimeout(PD.tm);PD=null;}});
