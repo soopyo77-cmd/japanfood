@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>일본 맛집 추천</title>
+<meta name="description" content="삿포로부터 오키나와까지 13개 도시, 한국 여행자가 많이 찾는 일본 맛집 322곳. 내 주변 맛집, 지금 영업 중, 식당 일본어까지.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="もぐもぐ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="もぐもぐ">
+<meta property="og:title" content="もぐもぐ · 일본 맛집 추천">
+<meta property="og:description" content="13개 도시 322곳. 내 주변 맛집, 지금 영업 중, 식당 일본어까지 한 번에.">
+<meta property="og:image" content="https://soopyo77-cmd.github.io/japanfood/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="한국 여행자를 위한 일본 맛집 추천 사이트입니다. 삿포로부터 오키나와까지 13개 도시의 유명 식당을 한국 블로그와 매거진에 자주 나온 곳 위주로 모았고, 도시, 동네, 음식 종류, 가격, 혼밥·예약·아침·늦은 밤 같은 상황, 가까운 역 기준 거리로 고르고, 맛집 카드를 옆으로 넘기며 보고, 하단 메뉴에서 찜 목록과 식당용 일본어 회화, 엔화 계산을 쓰며 골라 볼 수 있습니다. 가게마다 추천 메뉴와 주문할 때 쓰는 일본어 한 줄, 일본어 이름 복사 버튼, 구글 지도 링크가 있고 가고 싶은 곳을 찜할 수 있습니다. 연회색 바탕에 흰 카드와 파란 포인트색, 귀여운 일본어 로고가 있는 깔끔한 앱 같은 모습입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -753,6 +771,8 @@ $("rateRf").addEventListener("click",async()=>{const bt=$("rateRf");bt.disabled=
 /* remember last chosen place */
 const savedBase=ls.get("jf-base",null);if(savedBase&&typeof savedBase.lat==="number"){st.near=savedBase;if(savedBase.v)$("base").value=savedBase.v;$("nearNote").textContent="지난번에 고른 위치로 보여 줘요. 거리는 직선거리 기준 대략적인 값이에요.";}
 fromHash();
+/* offline: cache the page on the phone (Vercel / GitHub Pages only) */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&/(vercel\.app|github\.io)$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
