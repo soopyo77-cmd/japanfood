@@ -437,6 +437,7 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 .clp.md>li.dg{border-radius:14px}
 #list.col>:not(.clp){display:none}
 .card,.lst li{-webkit-touch-callout:none}
+.card:has(.dh),.lst li:has(.dh){-webkit-user-select:none;user-select:none} /* 꾹 누를 때 글자 선택이 먼저 뜨지 않게(복사는 복사 버튼) */
 /* 손잡이 끌기: 이웃 카드는 부드럽게 비켜 서고, 놓을 자리에 가는 선 표시 */
 .md{position:relative}.mdrag,.mdrag *{cursor:grabbing!important;user-select:none}
 .rail.md{scroll-snap-type:none}.rail.md>.card{scroll-snap-align:none}
@@ -680,7 +681,7 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip bt-dg" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
   h+=`<div class="acts">${dl.length?`<a href="${dirUrl(dl.slice(0,11))}" target="_blank" rel="noopener">🗺 ${st.day}일차 동선 지도로 보기</a>`:""}<button id="shrMk" type="button">🔗 찜 목록 공유</button></div>${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
-  if(dl.length>1)h+=`<p class="rzh">오른쪽 ≡ 손잡이를 끌어 순서를 바꿔요.${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
+  if(dl.length>1)h+=`<p class="rzh">오른쪽 ≡ 손잡이를 끌어 순서를 바꿔요. 폰에서는 카드를 꾹 눌러도 돼요.${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
  el.innerHTML=h;};
 $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.day!=null){st.day=+b.dataset.day;render();return;}
