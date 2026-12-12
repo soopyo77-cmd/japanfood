@@ -349,7 +349,7 @@ input,select{min-height:40px;padding:7px 11px}
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 [data-rz]>*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 [data-rz]>*{transition:transform .28s cubic-bezier(.22,.61,.36,1),filter .25s}
-.rz>*:not(.dg){filter:brightness(.6)}
+.rz>*{will-change:transform}.rz>*:not(.dg){filter:brightness(.6)}
 .rz>.dg{position:relative;z-index:5;box-shadow:var(--sh2)}
 .lst.rz li.dg{background:var(--card);border-radius:14px;border-top-color:transparent}
 .rail.rz{scroll-snap-type:none}
@@ -780,9 +780,15 @@ const rzPlan=(d,tr)=>{const n=d.kids.length,vm=j=>d.offs[j]+(d.x?d.s[j]:1)*d.sz[
  let pos=d.offs[0];const np=[];ord.forEach(j=>{np[j]=pos;pos+=d.adv[j];});return{t,np};};
 const rzTr=(d,j,v)=>`translate${d.x?"X":"Y"}(${v}px) scale(${d.s[j]})`;
 const rzTick=()=>{const d=DR;if(!d)return;if(!d.c.isConnected){rzAbort();return;}
- let v=0;if(d.x){const r=d.c.getBoundingClientRect(),z=70;if(d.px<r.left+z)v=-(r.left+z-d.px)/z*7;else if(d.px>r.right-z)v=(d.px-(r.right-z))/z*7;if(v)d.c.scrollLeft+=Math.sign(v)*Math.max(1,Math.abs(v));}
- else{const z=100;if(d.py<z)v=-(z-d.py)/z*8;else if(d.py>innerHeight-z)v=(d.py-(innerHeight-z))/z*8;if(v)scrollBy(0,Math.sign(v)*Math.max(1,Math.abs(v)));}
- const tr=d.t0+(d.x?d.px-d.p0+d.c.scrollLeft-d.s0:d.py-d.p0+scrollY-d.s0);
+ /* 스크롤 범위는 드래그 시작 때 고정(변형이 스크롤 영역을 키워 끝없이 밀리는 것 방지), 속도는 상한 */
+ let sp=d.s0;
+ if(d.x){const r=d.c.getBoundingClientRect(),z=70;let v=0;if(d.px<r.left+z)v=-(r.left+z-d.px)/z;else if(d.px>r.right-z)v=(d.px-(r.right-z))/z;v=Math.max(-1,Math.min(1,v))*7;
+  sp=Math.max(0,Math.min(d.max,d.c.scrollLeft+v));if(v&&Math.abs(sp-d.c.scrollLeft)>.01)d.c.scrollLeft=sp;else sp=d.c.scrollLeft;}
+ else{const z=100;let v=0;if(d.py<z)v=-(z-d.py)/z;else if(d.py>innerHeight-z)v=(d.py-(innerHeight-z))/z;v=Math.max(-1,Math.min(1,v))*8;
+  sp=Math.max(0,Math.min(d.max,scrollY+v));if(v&&Math.abs(sp-scrollY)>.01)scrollTo(0,sp);else sp=scrollY;}
+ /* 카드는 목록 시작~끝 밖으로 못 나감 → 끝자락에서 떨림 방지 */
+ const en=j=>d.offs[j]+(d.x?d.s[j]:1)*d.sz[j],lo=d.offs[0]-d.offs[d.from],hi=en(d.n-1===d.from?d.from:d.n-1)-en(d.from);
+ const tr=Math.max(Math.min(lo,d.t0),Math.min(Math.max(hi,d.t0),d.t0+(d.x?d.px-d.p0:d.py-d.p0)+sp-d.s0));
  d.cur+=(tr-d.cur)*.25;const pl=rzPlan(d,d.cur);d.t=pl.t;d.np=pl.np;
  d.kids.forEach((k,j)=>{k.style.transform=rzTr(d,j,j===d.from?d.cur:pl.np[j]-d.offs[j]);});
  d.raf=requestAnimationFrame(rzTick);};
@@ -793,7 +799,7 @@ const rzStart=()=>{const p=PD;PD=null;if(!p||!p.c.isConnected)return;const{c,el}
  const b0=el.getBoundingClientRect().left;c.classList.add("rz");el.classList.add("dg");
  if(x)c.scrollLeft+=el.getBoundingClientRect().left-b0;
  const so=x?.5:.94,sd=x?.82:1.03,from=kids.indexOf(el),r=el.getBoundingClientRect(),gap=x?parseFloat(getComputedStyle(c).columnGap)||0:0;
- DR={c,el,kids,x,id:p.id,from,px:p.px,py:p.py,p0:x?p.px:p.py,s0:x?c.scrollLeft:scrollY,t0:x?(p.px-r.left)*(1-sd):0,
+ DR={c,el,kids,x,n:kids.length,max:x?Math.max(0,c.scrollWidth-c.clientWidth):Math.max(0,document.documentElement.scrollHeight-innerHeight),id:p.id,from,px:p.px,py:p.py,p0:x?p.px:p.py,s0:x?c.scrollLeft:scrollY,t0:x?(p.px-r.left)*(1-sd):0,
   offs:kids.map(k=>rzOff(k,x)),sz:kids.map(k=>rzSz(k,x)),s:kids.map((k,j)=>j===from?sd:so),
   adv:kids.map(k=>rzSz(k,x)+(x?parseFloat(getComputedStyle(k).marginRight)||0:0)+gap),day:st.day,t:from,np:[],cur:x?(p.px-r.left)*(1-sd):0,bf:kids.map((k,j)=>j<from)};
  el.style.transition="none";navigator.vibrate&&navigator.vibrate(12);DR.raf=requestAnimationFrame(rzTick);};
