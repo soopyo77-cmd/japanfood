@@ -168,18 +168,9 @@ body:not([data-tab=near]) header .hd p{display:none}
 .lst li+li{border-top:1px solid var(--line)}
 .lst button{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer;border-radius:12px}
 .lst button:hover{background:var(--alt)}
-.cimg{display:block;width:calc(100% + 32px);margin:-14px -16px 2px;aspect-ratio:16/6.5;object-fit:cover;border-radius:20px 20px 0 0;background:var(--alt)}
-.card.hasimg p{-webkit-line-clamp:2}
-.cimg.ph,.lth.ph{display:grid;place-items:center;background:linear-gradient(135deg,var(--acc-soft),var(--alt));color:var(--acc);font-weight:700;text-align:center;overflow:hidden}
-.card>.cimg.ph{width:calc(100% + 32px);max-width:none;flex:none}
-@media(min-width:601px){.card>.cimg.ph{width:calc(100% + 40px)}}
-.cimg.ph span{font-size:18px;padding:0 16px}.lth.ph span{font-size:10.5px;line-height:1.2;padding:2px;word-break:keep-all}
-@media(min-width:601px){.cimg{width:calc(100% + 40px);margin:-20px -20px 2px}}
-.lst button.hp{grid-template-columns:52px 1fr auto}.lst .lth{grid-row:1/3;width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--alt)}
-.cred{font-size:12.5px;color:var(--mute)}.cred summary{cursor:pointer}
 .lst .n{font-weight:700;font-size:15px}.lst .w{font-weight:700;font-size:13.5px;text-align:right}
 .lst .s{font-size:12.5px;color:var(--mute)}.lst .opn{margin:0;font-size:12px;justify-self:end}
-.opn .chk{font-weight:600;color:var(--mute);margin-left:2px}.lst .opn .chk{display:none}
+.opn .chk{font-weight:600;color:var(--mute);margin-left:2px}
 #talk{display:none}body[data-tab=talk] #talk{display:block}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.8) blur(16px);-webkit-backdrop-filter:saturate(1.8) blur(16px);box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 80%,transparent);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -340,13 +331,6 @@ input,select{min-height:40px;padding:7px 11px}
 </div></main>
 <footer class="band"><div class="wrap">
   <p>블로그·여행 매거진·SNS·구글 지도에서 자주 소개된 가게를 골랐어요. 가격은 1인 기준 대략이고, 영업시간과 가격은 바뀔 수 있으니 방문 전에 구글 지도에서 확인해 주세요.</p>
-  <details class="cred"><summary>사진 출처</summary><p>음식 종류를 보여 주는 예시 사진이에요. 그 가게에서 찍은 사진이 아닐 수 있어요. 모두 위키미디어 공용의 무료 라이선스 사진이에요.<br>
-  라멘: <a href="https://commons.wikimedia.org/wiki/File:Tonkotsu_ramen_in_Tokyo.jpg" target="_blank" rel="noopener">Syced, CC0</a> ·
-  시로쿠마: <a href="https://commons.wikimedia.org/wiki/File:Kakigori_%22Shirokuma%22_of_Temmonkan_Mujaki_Restaurant.jpg" target="_blank" rel="noopener">위키미디어 공용, CC BY-SA 4.0</a> ·
-  스테이크: <a href="https://commons.wikimedia.org/wiki/File:Yonezawa_Beef_Steak.jpg" target="_blank" rel="noopener">Totti, CC BY-SA 4.0</a> ·
-  야키소바: <a href="https://commons.wikimedia.org/wiki/File:Yakisoba_Houhi.jpg" target="_blank" rel="noopener">Kykk wiki, CC0</a> ·
-  코스 요리: <a href="https://commons.wikimedia.org/wiki/File:Jisaku_Kaiseki_Ryori_01.jpg" target="_blank" rel="noopener">위키미디어 공용, CC BY-SA 3.0</a> ·
-  사진은 크기를 줄이고 잘라서 썼어요.</p></details>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="show" id="show" role="dialog" aria-modal="true" aria-label="크게 보기"><button class="btn x" id="showX">닫기</button><div class="j" id="sj" lang="ja"></div><div class="r" id="sr"></div><div class="k" id="sk"></div></div>
@@ -750,10 +734,6 @@ const status=(h,n=now())=>{const w=parse(h);if(!w)return null;const today=w[n.dw
 const nextIn=(h,n=now())=>{const w=parse(h);if(!w)return Infinity;for(let k=0;k<8;k++){const r=w[(n.dw+k)%7];if(!r)continue;for(const[a]of[...r].sort((x,y)=>x[0]-y[0]))if(k>0||a>n.m)return k*1440+a-n.m;}return Infinity;};
 return{status,parse,nextIn};})();
 const byId=new Map(D.map(d=>[d.id,d]));
-/* 사진 (가고시마 시범): 음식 종류별 무료 라이선스 사진, img/ 폴더 */
-const PIC={"天文館むじゃき":"shirokuma","豚とろ 天文館本店":"ramen","黒かつ亭 中央駅本店":"","ラーメン専門 こむらさき":"ramen","山形屋 7階 大食堂":"yakisoba","熊襲亭":"kaiseki","ラーメン 小金太":"ramen","JA鹿児島県経済連直営店 華蓮鹿児島店":"steak","鹿児島ラーメン 我流風 天文館本店":"ramen","のり一":"ramen","くろいわラーメン 本店":"ramen"};
-const picOf=d=>PIC[d.mq]?`img/${PIC[d.mq]}.webp`:"";const hasFrame=d=>d.city==="kagoshima";
-const frame=(d,cls)=>picOf(d)?`<img class="${cls}" src="${picOf(d)}" alt="${cls==="cimg"?esc(d.mk)+" 예시 사진":""}" loading="lazy" decoding="async">`:`<div class="${cls} ph" aria-hidden="true"><span>${esc(d.mk.split(",")[0])}</span></div>`;
 const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
 const updOpen=()=>document.querySelectorAll(".opn[data-id]").forEach(e=>{const d=byId.get(e.dataset.id);if(!d)return;e.className="opn "+opK(d);e.innerHTML=opH(d);});
@@ -803,7 +783,7 @@ $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");
   try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}return;}
  if(b.id==="shrAdd"){const S=st.share;if(S.n>PL.n)PL.n=S.n;S.items.forEach(({d,day})=>{favs.add(d.id);if(day&&!dayOf(d))PL.a[d.id]=day;});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
  if(b.id==="shrNo"){st.share=null;render();}});
-const card=d=>`<article class="card${hasFrame(d)?" hasimg":""}">${hasFrame(d)?frame(d,"cimg"):""}
+const card=d=>`<article class="card">
 <div class="top"><div class="tag"><span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span>${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}</div>
 <button class="ic" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${star}</button></div>
 <div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div>${OH.status(d.hours)?`<div class="opn ${opK(d)}" data-id="${esc(d.id)}" title="일본 시간 기준">${opH(d)}</div>`:""}</div>
@@ -827,7 +807,7 @@ if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 �
 $("list").innerHTML=`<div class="empty">${msg}${B?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
 else{if(B&&st.city!=="all"){const A=[];L.forEach(d=>{if(!A.includes(d.area))A.push(d.area)});L=L.map((d,i)=>[d,i]).sort((a,b)=>A.indexOf(a[0].area)-A.indexOf(b[0].area)||a[1]-b[1]).map(x=>x[0]);}
 if(B||(T==="saved"&&st.day<=0)){const R={open:0,soon:1,before:2};const rk=d=>R[opK(d)]??3;L=L.map((d,i)=>[d,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);}
-if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}"${hasFrame(d)?' class="hp"':""}>${hasFrame(d)?frame(d,"lth"):""}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1]}</span><span class="s">${esc(d.area)} · ${esc(d.cat)}${d.dk!=null?" · "+fmtD(d.dk).split(" · ")[0]:""}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d)}</span>`:"<span></span>"}</button></li>`).join("")}</ul>`;}
+if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}"><span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1]}</span><span class="s">${esc(d.area)} · ${esc(d.cat)}${d.dk!=null?" · "+fmtD(d.dk).split(" · ")[0]:""}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d)}</span>`:"<span></span>"}</button></li>`).join("")}</ul>`;}
 else{$("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹</button><button class="btn" id="next" aria-label="다음 가게">›</button></div></div>
 <div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게</p>`;
 const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+24:1};
