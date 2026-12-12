@@ -175,7 +175,7 @@ details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summar
 .mpin.on{box-shadow:0 0 0 3px #12b76a,0 2px 8px rgb(0 0 0/.28)}.mpin.off{opacity:.5;filter:grayscale(.7)}
 .mlive{width:18px!important;height:18px!important;border-radius:50%;background:#3182f6;border:3px solid #fff;box-shadow:0 0 0 0 rgb(49 130 246/.5),0 1px 4px rgb(0 0 0/.3);animation:mpulse 2s infinite}@keyframes mpulse{0%{box-shadow:0 0 0 0 rgb(49 130 246/.5),0 1px 4px rgb(0 0 0/.3)}70%{box-shadow:0 0 0 14px rgb(49 130 246/0),0 1px 4px rgb(0 0 0/.3)}100%{box-shadow:0 0 0 0 rgb(49 130 246/0),0 1px 4px rgb(0 0 0/.3)}}
 .mloc{position:absolute;right:10px;bottom:28px;z-index:500;width:40px;height:40px;border-radius:12px;border:1px solid #d6dbe1;background:#fff;color:var(--acc);display:grid;place-items:center;box-shadow:0 2px 8px rgb(0 0 0/.18);cursor:pointer}.mloc svg{width:22px;height:22px}.mloc.on{background:var(--acc);color:#fff;border-color:var(--acc)}.mloc.busy svg{animation:spin 1s linear infinite}
-.mpin b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.mpin b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:var(--bt-r,12px);font-family:inherit;font-weight:600;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:.9px 4px 0}
 .mroute{position:absolute;left:56px;right:10px;top:10px;z-index:1000;background:var(--acc);color:#fff;border-radius:14px;box-shadow:var(--sh2);padding:10px 12px;display:flex;align-items:center;gap:10px}.mroute .mrt{flex:1;min-width:0;display:grid;gap:2px}.mroute b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mroute span{font-size:13px;opacity:.92}.mroute button{flex:none;border:0;border-radius:10px;background:rgb(255 255 255/.22);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer}
 .mcard{position:absolute;left:56px;right:10px;top:10px;z-index:1000;background:var(--card);border-radius:16px;box-shadow:var(--sh2);padding:12px;display:grid;gap:10px}
 /* 지도 탭 */
@@ -345,7 +345,10 @@ input,select{min-height:40px;padding:7px 11px}
 .sc .chip{flex:none;white-space:nowrap}
 .hrs .hn{font-weight:700;margin-top:8px}.hrs .hn:first-child{margin-top:0}.hrs .hn+.hl,.hrs .hn~.hl{padding-left:0}
 /* 찜 순서 번호 */
-.rk{font-weight:800;color:#fff;background:var(--acc);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px}
+/* 번호 박스(공통): 칩과 같은 토큰 — 중립 배경(--alt)+본문 글자(--ink), 둥글기 --bt-r, 글꼴 버튼과 같은 14px/600. 선택(끌리는 줄)은 강조색 2상태. 글자는 정가운데 */
+.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:2.2px 6px 0;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+.clp .dg .rk{background:var(--acc);color:#fff}
+.top .tag span.rk{height:24px;min-width:24px;padding:2.8px 6px 0;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -425,6 +428,15 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 /* 주변 탭 이모지 흐름: 폰은 칸이 좁아(약 3개) 느리면 멈춘 것처럼 보여 속도를 2배로. OS '동작 줄이기'면 없애지 않고 느리게 */
 @media(max-width:600px){.mq{animation-duration:19s}}
 @media(prefers-reduced-motion:reduce){.mq{animation-duration:70s}}
+/* 폰 꾹 눌러 접기: 그날 전체를 한 줄씩(번호·이모지·이름) 보여 한 화면에 */
+.clp{list-style:none;margin:8px 0;padding:6px;background:var(--card);border-radius:20px;box-shadow:var(--sh1);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.clp li{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;background:var(--card)}
+.clp li+li{border-top:1px solid var(--line)}
+.clp .n{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clp .fic{flex:none;width:30px;height:30px;border-radius:9px}.clp .fic img{width:21px;height:21px}.clp .cg{flex:none;color:var(--mute);display:grid}.clp .cg svg{width:18px;height:18px}
+.clp.md>li.dg{border-radius:14px}
+#list.col>:not(.clp){display:none}
+.card,.lst li{-webkit-touch-callout:none}
 /* 손잡이 끌기: 이웃 카드는 부드럽게 비켜 서고, 놓을 자리에 가는 선 표시 */
 .md{position:relative}.mdrag,.mdrag *{cursor:grabbing!important;user-select:none}
 .rail.md{scroll-snap-type:none}.rail.md>.card{scroll-snap-align:none}
@@ -850,22 +862,22 @@ $("list").addEventListener("change",e=>{const s=e.target.closest(".daysel");if(!
 let MD=null;
 const saveOrder=ids=>{const vis=new Set(ids);PL.o[st.day]=ids.concat((PL.o[st.day]||[]).filter(id=>!vis.has(id)));savePL();};
 const mdClean=d=>{cancelAnimationFrame(d.raf);d.line.remove();d.kids.forEach(k=>{k.style.transform="";k.style.transition="";k.classList.remove("dg");});d.c.classList.remove("md");document.body.classList.remove("mdrag");};
-const mdAbort=()=>{if(!MD)return;const d=MD;MD=null;mdClean(d);};
-const mdStart=(h,e)=>{const el=h.closest("[data-rid]"),c=el&&el.parentElement,kids=c?[...c.children].filter(k=>k.dataset.rid):[],from=kids.indexOf(el);if(kids.length<2||from<0)return;
+const mdAbort=()=>{if(!MD)return;const d=MD;MD=null;mdClean(d);if(d.col)colExit();};
+const mdStart=(el,e,o={})=>{const c=el&&el.parentElement,kids=c?[...c.children].filter(k=>k.dataset.rid):[],from=kids.indexOf(el);if(kids.length<2||from<0)return false;
  const cr=c.getBoundingClientRect(),rs=kids.map(k=>k.getBoundingClientRect()),x=Math.abs(rs[1].left-rs[0].left)>Math.abs(rs[1].top-rs[0].top); /* 방향은 실제 배치로 판단 */
  const off=rs.map(r=>x?r.left-cr.left+c.scrollLeft:r.top-cr.top),sz=rs.map(r=>x?r.width:r.height);
  const pos=ev=>{const r=c.getBoundingClientRect();return x?ev.clientX-r.left+c.scrollLeft:ev.clientY-r.top;};
  const line=document.createElement("div");line.className="dline";line.style.cssText=x?"top:0;bottom:0;width:3px":"left:0;right:0;height:3px";
- MD={c,el,kids,from,x,off,sz,gx:e.clientX-rs[from].left,gap:off[1]-off[0]-sz[0],pos,p0:pos(e),px:e.clientX,py:e.clientY,t:from,id:e.pointerId,day:st.day,line,
+ MD={c,el,kids,from,x,off,sz,gx:e.clientX-rs[from].left,gap:off[1]-off[0]-sz[0],pos,p0:o.snap?off[from]+sz[from]/2:pos(e),col:o.col,sy:o.sy,px:e.clientX,py:e.clientY,t:from,id:e.pointerId,day:st.day,line,
   maxX:Math.max(0,c.scrollWidth-c.clientWidth),maxY:Math.max(0,document.documentElement.scrollHeight-innerHeight)};
  c.classList.add("md");document.body.classList.add("mdrag");c.appendChild(line);el.classList.add("dg");el.style.transition="none";
- try{h.setPointerCapture(e.pointerId);}catch(_){}
- MD.raf=requestAnimationFrame(mdTick);};
+ try{(o.cap||el).setPointerCapture(e.pointerId);}catch(_){}
+ MD.raf=requestAnimationFrame(mdTick);return true;};
 const mdTick=()=>{const d=MD;if(!d)return;if(!d.c.isConnected){mdAbort();return;}
  let v=0;
  if(d.x){const r=d.c.getBoundingClientRect(),z=48,L=d.px-d.gx,R=L+d.sz[d.from];/* 카드 가장자리 기준(손잡이는 카드 오른쪽 끝이라 손가락만 보면 왼쪽 스크롤이 안 됨) */
   if(L<r.left+12)v=-(r.left+12-L)/z;else if(R>r.right-12)v=(R-(r.right-12))/z;v=Math.max(-1,Math.min(1,v))*6;if(v)d.c.scrollLeft=Math.max(0,Math.min(d.maxX,d.c.scrollLeft+v));}
- else{const z=64;if(d.py<z)v=-(z-d.py)/z;else if(d.py>innerHeight-z)v=(d.py-(innerHeight-z))/z;v=Math.max(-1,Math.min(1,v))*6;if(v)scrollTo(0,Math.max(0,Math.min(d.maxY,scrollY+v)));}
+ else{const z=64;if(d.py<z)v=-(z-d.py)/z;else if(d.py>innerHeight-z-80)v=(d.py-(innerHeight-z-80))/z;v=Math.max(-1,Math.min(1,v))*6;if(v)scrollTo(0,Math.max(0,Math.min(d.maxY,scrollY+v)));}
  const n=d.kids.length,f=d.from,en=i=>d.off[i]+d.sz[i],lo=d.off[0]-d.off[f],hi=en(n-1)-en(f);
  const pp=d.pos({clientX:d.px,clientY:d.py}),ax=d.x?"X":"Y";
  /* 가로(카드 보기): 끌리는 카드가 목록 창(스크롤 영역) 밖으로 나가 잘리지 않게 보이는 범위 안으로 가둠 */
@@ -880,16 +892,38 @@ const mdTick=()=>{const d=MD;if(!d)return;if(!d.c.isConnected){mdAbort();return;
  /* 줄이 끌고 있는 카드 위에 겹치면(카드가 한 장씩 넓게 보일 때 등)·제자리면 숨김 */
  d.line.style.display=(t===f||(ls+1.5>d.off[f]+tr-1&&ls+1.5<d.off[f]+tr+d.sz[f]+1))?"none":"";
  d.raf=requestAnimationFrame(mdTick);};
+/* ===== 폰: 꾹 눌러(0.25초) → 그날 전체가 한 줄씩 접히고, 손가락을 떼지 않은 채 바로 끌어서 옮김 =====
+ 손잡이 끌기와 같은 mdStart/mdTick/mdEnd 코드를 씀. 0.25초 전에 움직이거나 떼면 취소(일반 스크롤). 끌기가 끊기면(pointercancel·탭 전환) 원래 순서로 복구. */
+let LP=null;
+const lpCancel=()=>{if(LP){clearTimeout(LP.tm);LP=null;}};
+const colExit=sy=>{const u=document.querySelector("#list>.clp");if(u)u.remove();$("list").classList.remove("col");if(sy!=null)scrollTo(0,sy);};
+const lpFire=()=>{const p=LP;LP=null;if(!p||MD||!p.el.isConnected)return;
+ const ids=ordered(st.day,D.filter(d=>favs.has(d.id)&&dayOf(d)===st.day)).map(d=>d.id),idx=ids.indexOf(p.el.dataset.rid); /* 목록 보기에서 아직 안 그려진 가게까지 전부 */if(ids.length<2||idx<0)return;
+ const L=$("list"),u=document.createElement("ul");u.className="clp";
+ u.innerHTML=ids.map((id,i)=>{const d=D.find(x=>x.id===id);return `<li data-rid="${esc(id)}"><span class="rk">${i+1}</span>${icon(d,"sm")}<span class="n">${esc(d.ko)}</span><span class="cg">${DH}</span></li>`;}).join("");
+ L.classList.add("col");L.insertBefore(u,L.firstChild);
+ const r=u.getBoundingClientRect();if(r.top<0||r.top>innerHeight-160)scrollBy(0,r.top-70);
+ if(!mdStart(u.children[idx],{clientX:p.x,clientY:p.y,pointerId:p.id},{snap:true,col:true,sy:p.sy})){colExit(p.sy);return;}
+ navigator.vibrate&&navigator.vibrate(12);};
+$("list").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||MD||LP||e.button>0)return;const el=e.target.closest("[data-rid]");
+ if(!el||!el.querySelector(".dh")||e.target.closest("select,summary,.dh,input,textarea"))return;
+ LP={el,id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,sy:scrollY,tm:setTimeout(lpFire,250)};});
+document.addEventListener("touchmove",e=>{if(MD&&e.cancelable)e.preventDefault();},{passive:false});
+$("list").addEventListener("contextmenu",e=>{if(LP||MD)e.preventDefault();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){lpCancel();if(MD)mdEnd(true);}});
 const mdEnd=cancel=>{const d=MD;if(!d)return;MD=null;cancelAnimationFrame(d.raf);d.line.remove();
+  if(d.col&&(cancel||d.t===d.from||d.day!==st.day)){mdClean(d);colExit(d.sy);return;}
  if(cancel||d.t===d.from||d.day!==st.day){d.el.style.transition="transform .2s var(--ease)";d.kids.forEach(k=>{k.style.transform="";});setTimeout(()=>mdClean(d),220);return;}
  const f=d.from,t=d.t,fin=(t>f?d.off[t]+d.sz[t]-d.sz[f]:d.off[t])-d.off[f];
  d.el.style.transition="transform .18s var(--ease)";d.el.style.transform=`translate${d.x?"X":"Y"}(${fin}px)`;
  setTimeout(()=>{const ids=d.kids.map(k=>k.dataset.rid);ids.splice(t,0,ids.splice(f,1)[0]);
-  saveOrder(ids);goTo=VIEW==="card"?t:null;render();toast(`${t+1}번째로 옮겼어요`);},190);};
-$("list").addEventListener("pointerdown",e=>{const h=e.target.closest(".dh");if(!h||MD||e.button>0)return;e.preventDefault();mdStart(h,e);});
-document.addEventListener("pointermove",e=>{if(MD&&e.pointerId===MD.id){MD.px=e.clientX;MD.py=e.clientY;}});
-document.addEventListener("pointerup",e=>{if(MD&&e.pointerId===MD.id)mdEnd(false);});
-document.addEventListener("pointercancel",e=>{if(MD&&e.pointerId===MD.id)mdEnd(true);});
+  saveOrder(ids);goTo=VIEW==="card"?t:null;const rid=ids[t];if(d.col)colExit();render();
+  if(d.col){scrollTo(0,d.sy);if(VIEW==="list"){const r=[...document.querySelectorAll("#list .lst>[data-rid]")].find(k=>k.dataset.rid===rid);r&&r.scrollIntoView({block:"nearest"});}}
+  toast(`${t+1}번째로 옮겼어요`);},190);};
+$("list").addEventListener("pointerdown",e=>{const h=e.target.closest(".dh");if(!h||MD||e.button>0)return;e.preventDefault();mdStart(h.closest("[data-rid]"),e,{cap:h});});
+document.addEventListener("pointermove",e=>{if(MD&&e.pointerId===MD.id){MD.px=e.clientX;MD.py=e.clientY;}else if(LP&&e.pointerId===LP.id){LP.x=e.clientX;LP.y=e.clientY;if(Math.hypot(LP.x-LP.x0,LP.y-LP.y0)>8)lpCancel();}});
+document.addEventListener("pointerup",e=>{if(LP&&e.pointerId===LP.id)lpCancel();if(MD&&e.pointerId===MD.id)mdEnd(false);});
+document.addEventListener("pointercancel",e=>{if(LP&&e.pointerId===LP.id)lpCancel();if(MD&&e.pointerId===MD.id)mdEnd(true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&MD)mdEnd(true);});
 addEventListener("blur",()=>{if(MD)mdEnd(true);});
 /* 키보드: 손잡이에 포커스 후 ↑↓(←→)로 한 칸씩 이동 */
