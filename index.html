@@ -371,6 +371,37 @@ body :is(.bt,.btn,.chip,.nb,.mtog,.lmore):disabled{opacity:.4;cursor:default}
 body :is(.ic,.mloc,.dnav .btn){width:var(--bt-h);height:var(--bt-h);min-height:var(--bt-h);border-radius:var(--bt-r)}
 body .dnav .btn{padding:0;font-size:17px;font-weight:400;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
 body :is(.mcard .lh,.lst .lh){min-width:var(--bt-h);min-height:var(--bt-h)}
+/* 모바일(≤480px) 박스 높이 약 20% 축소: 세로 패딩/간격만 줄임. 도시 큰 카드(.cpb)·글자 크기·버튼 높이(38px) 그대로 */
+@media(max-width:480px){
+/* 버튼 높이 38→32px (글자·가로 패딩 그대로, 모든 버튼 동일). 아이콘 버튼은 보이지 않는 터치 영역으로 보강 */
+:root{--bt-h:32px}
+:where(.ic,.dnav .btn){position:relative}
+:is(.ic,.dnav .btn,.mloc)::after{content:"";position:absolute;inset:-6px}
+body :is(.mcard .lh,.lst .lh){min-width:40px;min-height:36px}
+body :is(.geo,.btn.geo2){min-height:var(--bt-h)}
+.trip .tr .dw{height:var(--bt-h)}
+.sbar .search input,.sbar select{min-height:var(--bt-h)}
+.near{padding:12px 16px;gap:8px;margin:6px 0 4px}
+.stat>div{padding:5px 6px 4px}
+.fx{padding:11px 16px;margin-top:2px}.fx h3{margin-bottom:5px}
+.card{padding:10px 16px 8px;gap:5px}.card p{line-height:1.4}
+.facts{padding-top:5px;gap:3px 10px;line-height:1.35}
+.local{padding:6px 12px;gap:2px}
+.rail{padding-bottom:8px}
+.lst{margin:8px 0;padding:4px 6px}
+.lst button{padding:5px 8px;gap:1px 10px}
+.lst .n,.lst .s,.lst .opn{line-height:1.25}
+.lst .lh{height:36px}
+.dnav{margin:6px 0}
+.trip{margin-top:6px}.trip .tf{margin-top:5px}
+.row{margin-top:5px}
+.sc{padding-top:1px;padding-bottom:2px}
+.citybar{padding-top:5px;padding-bottom:5px}
+.noren{padding:3px 2px 5px}
+.mcard{padding:8px 10px;gap:6px}.mc1{gap:8px}
+.mctl{margin-top:6px}.mdays{margin-top:5px}
+.meta{margin-top:12px}
+}
 </style>
 </head>
 <body>
