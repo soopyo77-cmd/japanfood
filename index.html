@@ -168,8 +168,8 @@ body:not([data-tab=near]) header .hd p{display:none}
 .lst li+li{border-top:1px solid var(--line)}
 .lst button{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer;border-radius:12px}
 .lst button:hover{background:var(--alt)}
-.fic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
-.fic svg{width:28px;height:28px}.fic.sm{width:40px;height:40px;border-radius:12px;grid-row:1/3}.fic.sm svg{width:25px;height:25px}
+.fic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--alt);display:grid;place-items:center}
+.fic img{width:30px;height:30px}.fic.sm{width:40px;height:40px;border-radius:12px;grid-row:1/3}.fic.sm img{width:27px;height:27px}
 .nmr{display:flex;gap:12px;align-items:flex-start}.nmr>div{min-width:0}
 .lst button{grid-template-columns:40px 1fr auto}
 .lst .n{font-weight:700;font-size:15px}.lst .w{font-weight:700;font-size:13.5px;text-align:right}
@@ -335,6 +335,7 @@ input,select{min-height:40px;padding:7px 11px}
 </div></main>
 <footer class="band"><div class="wrap">
   <p>블로그·여행 매거진·SNS·구글 지도에서 자주 소개된 가게를 골랐어요. 가격은 1인 기준 대략이고, 영업시간과 가격은 바뀔 수 있으니 방문 전에 구글 지도에서 확인해 주세요.</p>
+  <p style="font-size:12px">음식 그림: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> (CC BY 4.0)</p>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="show" id="show" role="dialog" aria-modal="true" aria-label="크게 보기"><button class="btn x" id="showX">닫기</button><div class="j" id="sj" lang="ja"></div><div class="r" id="sr"></div><div class="k" id="sk"></div></div>
@@ -737,29 +738,10 @@ const status=(h,n=now())=>{const w=parse(h);if(!w)return null;const today=w[n.dw
  return{k:"done"};};
 const nextIn=(h,n=now())=>{const w=parse(h);if(!w)return Infinity;for(let k=0;k<8;k++){const r=w[(n.dw+k)%7];if(!r)continue;for(const[a]of[...r].sort((x,y)=>x[0]-y[0]))if(k>0||a>n.m)return k*1440+a-n.m;}return Infinity;};
 return{status,parse,nextIn};})();
-const IC={
-ramen:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20.2h8"/><path d="M14.5 3.5 10 11.5M19.5 4.5l-6 7"/><path d="M6.5 11.5c0-1.6 1-1.6 1-3.2M10 9.6"/>',
-udon:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20.2h8"/><path d="M8.5 8.5c-1-1.2 1-2.3 0-3.5M12 8.5c-1-1.2 1-2.3 0-3.5M15.5 8.5c-1-1.2 1-2.3 0-3.5"/>',
-sushi:'<path d="M4 14.5h16v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M4.5 14.5C5 9.5 19 9.5 19.5 14.5"/><path d="M10.5 10.6v8.9M13.5 10.6v8.9"/>',
-don:'<path d="M3.5 12h17a8.5 7.5 0 0 1-17 0z"/><path d="M8 19.5h8"/><path d="M6 12c0-3 2.7-5 6-5s6 2 6 5"/><path d="M10 9.5h.01M13 8.8h.01M15 10.3h.01"/>',
-katsu:'<rect x="3.5" y="8" width="17" height="9" rx="4.5"/><path d="M8 8.3l-1.5 8.4M12 8l-1.5 9M16 8.3l-1.5 8.4"/>',
-grill:'<path d="M3.5 10h17M5 10v8M19 10v8M4 18h16"/><path d="M8 14h8"/><path d="M9.5 7c0-1.5 1.5-2 1.5-3.5M13 7c0-1.5 1.5-2 1.5-3.5"/>',
-nabe:'<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2.5 12.5H4M20 12.5h1.5"/><path d="M5 11c0-2.8 3.1-4.5 7-4.5s7 1.7 7 4.5"/><path d="M11 6.6V5h2v1.6"/>',
-curry:'<ellipse cx="12" cy="13.5" rx="9" ry="5.5"/><path d="M12 8c-3 1.5-3.5 6 0 11"/><path d="M15.5 11.5h.01M16 15h.01"/>',
-gyoza:'<path d="M3.5 15.5C3.5 10 8 7 12 7s8.5 3 8.5 8.5z"/><path d="M8 8.6l.8 2.2M12 7.4v2.4M16 8.6l-.8 2.2"/><path d="M3 18.5h18"/>',
-okono:'<ellipse cx="12" cy="12.5" rx="8.5" ry="6"/><path d="M6.5 11l2.5 2 2.5-2.5 2.5 2.5 2.5-2 1.5 1.5"/><path d="M8.5 15h.01M14 15.5h.01"/>',
-tako:'<circle cx="7" cy="12" r="3.2"/><circle cx="13.5" cy="12" r="3.2"/><path d="M3 16.5h15l-1.5 3h-12z"/><path d="M17.5 5.5 14 13"/>',
-tempura:'<path d="M5 18c2-6 6-10.5 12-12.5"/><path d="M17 5.5c1.3-.6 2.6.1 2.7 1.3"/><path d="M6.5 14.5l-2-1M8.5 11.5l-2-1.2M11 9l-1.6-1.6M14 7l-1-2"/><path d="M7.5 17l1.2 1.7M10 14.3l1.5 1.5M12.5 11.7l1.8 1.2M15.3 9.3l1.8.6"/>',
-sweet:'<path d="M6.5 9.5h11l-2 6h-7z"/><path d="M12 15.5v4M9 19.5h6"/><path d="M8 9.5a4 4 0 0 1 8 0"/><path d="M12 5.5V3.5"/>',
-cafe:'<path d="M4.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.8"/><path d="M8.5 6.5c0-1 1-1.3 1-2.5M12 6.5c0-1 1-1.3 1-2.5"/>',
-bread:'<path d="M5 19.5V11a3.5 3.5 0 0 1 0-7h14a3.5 3.5 0 0 1 0 7v8.5z"/><path d="M9.5 9.5l1.5 1.5M13 9.5l1.5 1.5"/>',
-drink:'<path d="M5.5 7.5h10v11a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z"/><path d="M15.5 10H18a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 18 16h-2.5"/><path d="M5.5 7.5a2.5 2.5 0 0 1 3-3 3 3 0 0 1 5 .5 2 2 0 0 1 2 2.5"/><path d="M9 11v6M12 11v6"/>',
-west:'<circle cx="12" cy="13" r="7.5"/><path d="M8 13c1-2.5 7-2.5 8 0-1 2.5-7 2.5-8 0z"/><path d="M2.5 5.5v5M2.5 8h0M21.5 5.5v14"/>'
-};
-const ICR=[["curry",/카레|커리/],["gyoza",/교자|만두|딤섬|샤오|룽바오|롱바오|쇼론포|시우마이|니쿠만|부타만/],["tako",/타코야키|다코야키|아카시야키/],["okono",/오코노미|몬자|미즈노야키|네기야키/],["tempura",/텐푸라|덴푸라|텐동|덴동|두루텐/],["west",/오므라이스|나폴리탄|함박|햄버그|한톤|하야시|그라탱|도리아/],["ramen",/라멘|츠케멘|탄멘|마제소바|중화소바|추카 ?소바|짬뽕|탄탄|소바메시|혼마루멘/],["udon",/우동|소바|기시멘|냉면|오멘/],["nabe",/샤부|스키야키|나베|전골|오뎅|유도후|모츠|미즈타키/],["sushi",/스시|즈시|초밥|군함|사시미|카이센|해산물|성게|게 |게$|굴|장어|우나기|히츠마부시|아나고|복어|노도구로|니기리|오마카세/],["katsu",/카츠|가츠|커틀릿|멘치|가라아게|데바사키|테바사키|치킨|닭/],["grill",/야키니쿠|스테이크|와규|규탄|징기스칸|호르몬|야키토리|꼬치|구이|버거|규동|고베규|흑소/],["sweet",/파르페|빙수|시로쿠마|케이크|푸딩|당고|모치|떡|화과자|아이스|크레페|팬케이크|도라야키|젠자이|안미츠|와라비|소프트|도넛|타르트|슈크림|긴츠바|버터샌드|젤리|크레이프|모나카|만쥬|센베|카스테라/],["bread",/빵|브레드|샌드위치|크루아상|베이커리|토스트/],["cafe",/커피|라테|카페|모닝|말차/],["drink",/맥주|사케|술|하이볼/],["don",/덮밥|동$|동 |오야코|밥|정식|솥밥|오니기리|주먹밥|덴무스|도시락/]];
-const CATI={"라멘·면":"ramen","스시·해산물":"sushi","고기·튀김":"grill","오코노미야키·길거리":"okono","디저트·카페":"sweet","전골·이자카야":"drink","향토 요리":"don"};
-const icK=d=>{if(d._ic)return d._ic;let k=null;for(const t of[d.mk,d.ko])if(!k)for(const[n,re]of ICR)if(re.test(t)){k=n;break}return d._ic=k||CATI[d.cat]||"don";};
-const icon=(d,c)=>`<span class="fic ${c||""}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[icK(d)]}</svg></span>`;
+const ICR=[["1f35b",/카레|커리/],["1f35c",/라멘|츠케멘|탄멘|마제소바|중화소바|추카 ?소바|짬뽕|탄탄|소바메시|혼마루멘|우동|소바|기시멘|냉면|오멘/],["1f95f",/교자|만두|딤섬|샤오|룽바오|롱바오|쇼론포|시우마이|니쿠만|부타만/],["1f419",/타코야키|다코야키|아카시야키/],["1f95e",/오코노미|몬자|미즈노야키|네기야키|팬케이크/],["1f364",/텐푸라|덴푸라|텐동|덴동|두루텐|새우/],["1f373",/오므라이스|계란|달걀|다마고/],["1f35d",/나폴리탄|파스타|스파게티|카르보나라/],["1f362",/오뎅|꼬치|야키토리|쿠시/],["1f372",/샤부|스키야키|나베|전골|유도후|모츠|미즈타키/],["1f980",/(^|[ ,])게( |$|,)|게 정식|게 크림|카니/],["1f9aa",/굴/],["1f363",/스시|즈시|초밥|군함|사시미|해산물|성게|노도구로|니기리|오마카세/],["1f357",/가라아게|데바사키|테바사키|치킨|닭/],["1f969",/야키니쿠|스테이크|와규|규탄|징기스칸|호르몬|고베규|흑소|소고기|규동|구이/],["1f371",/카츠|가츠|커틀릿|멘치|정식|도시락|코스/],["1f354",/버거|함박|햄버그/],["1f367",/빙수|시로쿠마|가키고리/],["1f361",/당고|모치|떡|화과자|도라야키|젠자이|안미츠|와라비|긴츠바|만쥬|모나카|센베|기비/],["1f36e",/푸딩/],["1f369",/도넛/],["1f370",/케이크|타르트|슈크림|크레페|크레이프|버터샌드|카스테라|치즈/],["1f368",/파르페|아이스|소프트|젤리/],["1f96a",/샌드위치/],["1f950",/크루아상/],["1f35e",/빵|브레드|토스트|베이커리/],["1f375",/말차|녹차|호지차|차$/],["2615",/커피|라테|카페|모닝/],["1f376",/사케|니혼슈/],["1f37a",/맥주|하이볼|술/],["1f359",/오니기리|주먹밥|덴무스|이나리/],["1f35a",/덮밥|동$|동 |오야코|밥|솥밥|히츠마부시|장어|우나기|아나고/]];
+const CATI={"라멘·면":"1f35c","스시·해산물":"1f363","고기·튀김":"1f969","오코노미야키·길거리":"1f95e","디저트·카페":"1f368","전골·이자카야":"1f37a","향토 요리":"1f371"};
+const icK=d=>{if(d._ic)return d._ic;let k=null;for(const t of[d.mk,d.ko])if(!k)for(const[n,re]of ICR)if(re.test(t)){k=n;break}return d._ic=k||CATI[d.cat]||"1f35a";};
+const icon=(d,c)=>`<span class="fic ${c||""}" aria-hidden="true"><img src="emoji/${icK(d)}.svg" alt="" width="28" height="28" decoding="async"></span>`;
 const byId=new Map(D.map(d=>[d.id,d]));
 const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
