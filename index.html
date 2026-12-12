@@ -189,7 +189,7 @@ body:not([data-tab=near]) header .hd p{display:none}
 .fic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--alt);display:grid;place-items:center}
 .fic img{width:30px;height:30px}.fic.sm{width:40px;height:40px;border-radius:12px;grid-row:1/3}.fic.sm img{width:27px;height:27px}
 .nmr{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.nmr>div{min-width:0}
-.lst button{grid-template-columns:40px minmax(0,1fr) 114px;align-items:center;column-gap:10px}.lst .fic.sm{align-self:center}.lst :is(.n,.s,.w,.opn){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.lst .w,.lst .opn{text-align:right;justify-self:stretch}.lst .opn{display:block;font-size:11.5px;letter-spacing:-.2px}
+.lst button{grid-template-columns:40px minmax(0,1fr) 88px;align-items:center;column-gap:10px}.lst .fic.sm{align-self:center}.lst :is(.n,.s,.w,.opn){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.lst .w,.lst .opn{text-align:right;justify-self:stretch}.lst .s{font-size:12px;letter-spacing:-.2px;display:flex;gap:6px;align-items:baseline}.lst .s>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lst .s i{font-style:normal}.lst .s .ld{flex:none}.lst .s b{flex:0 1 auto}.lst .s b{color:var(--ink);font-weight:700}.lst .s .ld{font-style:normal;color:var(--acc);font-weight:600}.lst .opn{display:block;font-size:12px}
 .lst .n{font-weight:700;font-size:15px}.lst .w{font-weight:700;font-size:13.5px;text-align:right}
 .lst .s{font-size:12.5px;color:var(--mute)}.lst .opn{margin:0;font-size:12px;justify-self:end}
 .opn .chk{font-weight:600;color:var(--mute);margin-left:2px}
@@ -707,6 +707,7 @@ kobe:[["산노미야역",34.6946,135.1955],["모토마치·난킨마치",34.689,
 hiroshima:[["히로시마역",34.3975,132.4753],["평화기념공원",34.3929,132.452],["미야지마 선착장",34.301,132.322]],fukuoka:[["하카타역",33.5897,130.4207],["텐진",33.5913,130.3987],["나카스카와바타",33.5945,130.406]],
 kagoshima:[["가고시마추오역",31.5838,130.5413],["텐몬칸",31.59,130.555]],okinawa:[["국제거리(겐초마에역)",26.214,127.679],["슈리성",26.217,127.7195],["나하공항",26.2066,127.6465]]};
 const km=(a,b,c,e)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(e-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+const lstD=k=>k<0.1?"바로 앞":k<3?`${k<1?Math.round(k*10)*100+"m":k.toFixed(1)+"km"} 도보 ${Math.max(1,Math.round(k*1000/80))}분`:`${k<10?k.toFixed(1):Math.round(k)}km`;
 const fmtD=k=>k<0.1?"바로 앞":k<3?`약 ${k<1?Math.round(k*10)*100+"m":k.toFixed(1)+"km"} · 걸어서 ${Math.max(1,Math.round(k*1000/80))}분`:`약 ${k<10?k.toFixed(1):Math.round(k)}km · 교통편 이용`;
 /* earlier version saved favourites as r1..r24 */
 const OLD=["스시 다이","후운지","아후리 에비스","규카츠 모토무라 시부야","텐푸라 츠나하치 신주쿠 본점","마이센 아오야마 본점","오코노미야키 미즈노","쿠시카츠 다루마 신세카이 본점","타코야키 와나카 센니치마에 본점","카니도라쿠 도톤보리 본점","홋쿄쿠세이 신사이바시 본점","리쿠로 오지상의 가게 난바 본점","오멘 긴카쿠지 본점","소혼케 유도후 오쿠탄 난젠지","혼케 다이이치 아사히","니시키 시장","기온 카기젠 요시후사 본점","이노다 커피 본점","신신 텐진 본점","간소 나가하마야","하카타 잇소 본점","하카타 기온 테츠나베","원조 모츠나베 라쿠텐치","나카스 야타이 거리"];
@@ -762,6 +763,7 @@ const CATI={"라멘·면":"1f35c","스시·해산물":"1f363","고기·튀김":"
 const icK=d=>{if(d._ic)return d._ic;let k=null;for(const t of[d.mk,d.ko])if(!k)for(const[n,re]of ICR)if(re.test(t)){k=n;break}return d._ic=k||CATI[d.cat]||"1f35a";};
 const icon=(d,c)=>`<span class="fic ${c||""}" aria-hidden="true"><img src="emoji/${icK(d)}.svg" alt="" width="28" height="28" decoding="async"></span>`;
 const byId=new Map(D.map(d=>[d.id,d]));
+const opS=d=>{const o=OH.status(d.hours);if(!o)return "";return `<span class="dot"></span>`+{open:`${o.t}까지`,soon:`곧 마감 ${o.t}`,before:`${o.t} 오픈`,done:"영업 끝",off:"오늘 휴무"}[o.k];};
 const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
 const updOpen=()=>document.querySelectorAll(".opn[data-id]").forEach(e=>{const d=byId.get(e.dataset.id);if(!d)return;e.className="opn "+opK(d);e.innerHTML=opH(d);});
@@ -824,7 +826,7 @@ const card=d=>`<article class="card">
 </article>`;
 let VIEW=ls.get("jf-view","card"),goTo=null;
 const render=()=>{const q=st.q.trim().toLowerCase();let L;const T=document.body.dataset.tab;
-const N=T==="near"?st.near:null;D.forEach(d=>{d.dk=N&&d.lat!=null?km(N.lat,N.lng,d.lat,d.lng):null;});
+const N=T==="near"?st.near:null;const NB=st.near;D.forEach(d=>{d.dk=NB&&d.lat!=null?km(NB.lat,NB.lng,d.lat,d.lng):null;});
 const B=T==="browse";
 document.body.dataset.pick=B&&!st.city?"1":"";
 if(B&&!st.city){$("count").textContent="어느 도시로 가세요?";$("favBd").textContent=favs.size||"";$("list").innerHTML=`<div class="cpick">${CITY.filter(c=>c[0]!=="all").map(([k,ko,jp])=>`<button type="button" class="cpb" data-pc="${k}"><b>${ko}</b><span lang="ja">${jp}</span><em>${D.filter(d=>d.city===k).length}곳</em></button>`).join("")}<button type="button" class="cpb all" data-pc="all"><b>전체 도시 보기</b><em>${D.length}곳</em></button></div>`;return;}
@@ -838,7 +840,7 @@ let oth=0;if(B&&q&&st.city!=="all")oth=D.filter(d=>d.city!==st.city&&[d.ko,d.ja,
 $("list").innerHTML=`<div class="empty">${oth?`다른 도시에서 '${esc(st.q.trim())}' ${oth}곳을 찾았어요.<br><button class="chip" id="srAll" style="margin-top:12px">전체 도시에서 보기</button>`:msg}${B&&!oth?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
 else{if(B&&st.city!=="all"){const A=[];L.forEach(d=>{if(!A.includes(d.area))A.push(d.area)});L=L.map((d,i)=>[d,i]).sort((a,b)=>A.indexOf(a[0].area)-A.indexOf(b[0].area)||a[1]-b[1]).map(x=>x[0]);}
 if(B||(T==="saved"&&st.day<=0)){const R={open:0,soon:1,before:2};const rk=d=>R[opK(d)]??3;const pop=d=>B?(d.f.includes("b")?2:0)+(d.f.includes("i")?1:0):0;L=L.map((d,i)=>[d,i]).sort((a,b)=>rk(a[0])-rk(b[0])||pop(b[0])-pop(a[0])||a[1]-b[1]).map(x=>x[0]);}
-if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}">${icon(d,"sm")}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1].replace(/^약\s*/,"").replace(/^([\d,]+)~[\d,]+원$/,"$1원~")}</span><span class="s">${esc(d.area)} · ${esc(d.cat)}${d.dk!=null?" · "+fmtD(d.dk).split(" · ")[0]:""}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}">${opH(d)}</span>`:"<span></span>"}</button><button type="button" class="lh" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}</button></li>`).join("")}</ul>`;}
+if(VIEW==="list"){$("list").innerHTML=`<ul class="lst">${L.map((d,i)=>`<li><button type="button" data-go="${i}">${icon(d,"sm")}<span class="n">${esc(d.ko)}</span><span class="w">${(wonP(d.price).match(/<b class="won">(.*?)<\/b>/)||[,""])[1].replace(/^약\s*/,"").replace(/^([\d,]+)~[\d,]+원$/,"$1원~")}</span><span class="s"><b>${esc(d.area)}</b>${d.dk!=null?`<i class="ld">${lstD(d.dk)}</i>`:`<i>${esc(d.cat)}</i>`}</span>${OH.status(d.hours)?`<span class="opn ${opK(d)}" title="일본 시간 기준">${opS(d)}</span>`:"<span></span>"}</button><button type="button" class="lh" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}</button></li>`).join("")}</ul>`;}
 else{$("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹</button><button class="btn" id="next" aria-label="다음 가게">›</button></div></div>
 <div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게</p>`;
 const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+24:1};
