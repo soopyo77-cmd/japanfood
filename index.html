@@ -346,6 +346,9 @@ input,select{min-height:40px;padding:7px 11px}
 .hrs .hn{font-weight:700;margin-top:8px}.hrs .hn:first-child{margin-top:0}.hrs .hn+.hl,.hrs .hn~.hl{padding-left:0}
 /* 찜 순서 번호 */
 .rk{font-weight:800;color:#fff;background:var(--acc);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px}
+/* 번호 글자를 칸 정가운데에: 카드 태그 줄에서는 .tag span 규칙이 inline-flex·줄높이를 덮어써 글자가 위로 떠 보였음 */
+.rk,.top .tag span.rk{display:inline-grid;place-items:center;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0}
+.top .tag span.rk{padding:2px 6px 0;min-width:22px;justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
