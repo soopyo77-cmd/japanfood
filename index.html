@@ -340,13 +340,13 @@ input,select{min-height:40px;padding:7px 11px}
 .lst .mv{width:30px;height:20px;font-size:10px;display:grid;place-items:center;padding:0;text-align:center;border:1px solid var(--line);background:var(--card)}
 .lst .mvs{flex-direction:column;gap:2px;margin:0 6px 0 2px}
 [data-rz]>*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-[data-rz]>*{transition:transform .22s var(--ease),scale .25s var(--ease),filter .25s}
-.rz>*:not(.dg){scale:.86;filter:brightness(.6)}
-.lst.rz>li:not(.dg){scale:.94}
+[data-rz]>*{transition:transform .22s var(--ease),filter .25s}
+.rz>*:not(.dg){filter:brightness(.6)}
 .rz>.dg{position:relative;z-index:5;box-shadow:var(--sh2)}
 .lst.rz li.dg{background:var(--card);border-radius:14px;border-top-color:transparent}
 .rail.rz{scroll-snap-type:none}
-.rail.rz>.card{scroll-snap-align:none}
+.rail.rz>.card{scroll-snap-align:none;transform-origin:0 0;margin-right:calc(var(--cw,300px)*-.5)}
+.rail.rz>.card.dg{margin-right:calc(var(--cw,300px)*-.18)}
 </style>
 </head>
 <body>
@@ -1445,31 +1445,34 @@ $("list").addEventListener("change",e=>{const s=e.target.closest(".daysel");if(!
 /* 찜 카드 꾹 눌러 끌어서 순서 바꾸기 (일차 탭 전용, 라이브러리 없음) */
 let PD=null,DR=null,SWALLOW=0;
 const rzOff=(k,x)=>x?k.offsetLeft:k.offsetTop,rzSz=(k,x)=>x?k.offsetWidth:k.offsetHeight;
-const rzPlan=(d,tr)=>{const n=d.kids.length,c=d.offs[d.from]+d.sz[d.from]/2+tr;let t=0;for(let j=0;j<n;j++)if(j!==d.from&&d.offs[j]+d.sz[j]/2<c)t++;
+const rzPlan=(d,tr)=>{const n=d.kids.length,vm=j=>d.offs[j]+(d.x?d.s[j]:1)*d.sz[j]/2,c=vm(d.from)+tr;let t=0;for(let j=0;j<n;j++)if(j!==d.from&&vm(j)<c)t++;
  const ord=[];for(let j=0;j<n;j++)if(j!==d.from)ord.push(j);ord.splice(t,0,d.from);
- let tot=0;d.sz.forEach(v=>tot+=v);const gap=n>1?(d.offs[n-1]+d.sz[n-1]-d.offs[0]-tot)/(n-1):0;let pos=d.offs[0];const np=[];ord.forEach(j=>{np[j]=pos;pos+=d.sz[j]+gap;});return{t,np};};
-const rzTr=(d,v,sc)=>`translate${d.x?"X":"Y"}(${v}px)${sc?" scale(1.03)":""}`;
+ let pos=d.offs[0];const np=[];ord.forEach(j=>{np[j]=pos;pos+=d.adv[j];});return{t,np};};
+const rzTr=(d,j,v)=>`translate${d.x?"X":"Y"}(${v}px) scale(${d.s[j]})`;
 const rzTick=()=>{const d=DR;if(!d)return;if(!d.c.isConnected){rzAbort();return;}
  let v=0;if(d.x){const r=d.c.getBoundingClientRect(),z=70;if(d.px<r.left+z)v=-(r.left+z-d.px)/z*16;else if(d.px>r.right-z)v=(d.px-(r.right-z))/z*16;if(v)d.c.scrollLeft+=Math.sign(v)*Math.max(1,Math.abs(v));}
  else{const z=100;if(d.py<z)v=-(z-d.py)/z*18;else if(d.py>innerHeight-z)v=(d.py-(innerHeight-z))/z*18;if(v)scrollBy(0,Math.sign(v)*Math.max(1,Math.abs(v)));}
  const tr=d.t0+(d.x?d.px-d.p0+d.c.scrollLeft-d.s0:d.py-d.p0+scrollY-d.s0);
  const pl=rzPlan(d,tr);d.t=pl.t;d.np=pl.np;
- d.kids.forEach((k,j)=>{if(j===d.from)return;const sh=pl.np[j]-d.offs[j];k.style.transform=sh?rzTr(d,sh):"";});
- d.el.style.transform=rzTr(d,tr,true);d.raf=requestAnimationFrame(rzTick);};
+ d.kids.forEach((k,j)=>{k.style.transform=rzTr(d,j,j===d.from?tr:pl.np[j]-d.offs[j]);});
+ d.raf=requestAnimationFrame(rzTick);};
 const rzClean=d=>{cancelAnimationFrame(d.raf);d.kids.forEach(k=>{k.style.transform="";k.style.transition="";k.classList.remove("dg");});d.c.classList.remove("rz");};
 const rzAbort=()=>{if(PD){clearTimeout(PD.tm);PD=null;}if(DR){const d=DR;DR=null;rzClean(d);}};
 const rzStart=()=>{const p=PD;PD=null;if(!p||!p.c.isConnected)return;const{c,el}=p,kids=[...c.children],x=c.classList.contains("rail");if(kids.length<2||!kids.includes(el))return;
- const sl0=c.scrollLeft;if(x){const b=el.getBoundingClientRect().left;c.classList.add("rz");el.classList.add("dg");c.scrollLeft=sl0+(el.getBoundingClientRect().left-b);}else{c.classList.add("rz");el.classList.add("dg");}
- const r=el.getBoundingClientRect();const t0=0;
- DR={c,el,kids,x,id:p.id,from:kids.indexOf(el),px:p.px,py:p.py,p0:x?p.px:p.py,s0:x?c.scrollLeft:scrollY,t0,offs:kids.map(k=>rzOff(k,x)),sz:kids.map(k=>rzSz(k,x)),day:st.day,t:0,np:[]};
- DR.t=DR.from;kids.forEach(k=>{k.style.transition="";});el.style.transition="none";
- navigator.vibrate&&navigator.vibrate(12);DR.raf=requestAnimationFrame(rzTick);};
+ if(x)c.style.setProperty("--cw",el.offsetWidth+"px");
+ const b0=el.getBoundingClientRect().left;c.classList.add("rz");el.classList.add("dg");
+ if(x)c.scrollLeft+=el.getBoundingClientRect().left-b0;
+ const so=x?.5:.94,sd=x?.82:1.03,from=kids.indexOf(el),r=el.getBoundingClientRect(),gap=x?parseFloat(getComputedStyle(c).columnGap)||0:0;
+ DR={c,el,kids,x,id:p.id,from,px:p.px,py:p.py,p0:x?p.px:p.py,s0:x?c.scrollLeft:scrollY,t0:x?(p.px-r.left)*(1-sd):0,
+  offs:kids.map(k=>rzOff(k,x)),sz:kids.map(k=>rzSz(k,x)),s:kids.map((k,j)=>j===from?sd:so),
+  adv:kids.map(k=>rzSz(k,x)+(x?parseFloat(getComputedStyle(k).marginRight)||0:0)+gap),day:st.day,t:from,np:[]};
+ el.style.transition="none";navigator.vibrate&&navigator.vibrate(12);DR.raf=requestAnimationFrame(rzTick);};
 const rzEnd=cancel=>{if(PD){clearTimeout(PD.tm);PD=null;}const d=DR;if(!d)return;DR=null;cancelAnimationFrame(d.raf);SWALLOW=Date.now()+500;
  if(cancel||d.t===d.from||d.day!==st.day){rzClean(d);return;}
- d.el.style.transition="transform .18s var(--ease)";d.el.style.transform=rzTr(d,d.np[d.from]-d.offs[d.from]);
+ d.el.style.transition="transform .18s var(--ease)";d.el.style.transform=rzTr(d,d.from,d.np[d.from]-d.offs[d.from]);
  setTimeout(()=>{const ids=d.kids.map(k=>k.dataset.rid);ids.splice(d.t,0,ids.splice(d.from,1)[0]);const vis=new Set(ids);
   PL.o[d.day]=ids.concat((PL.o[d.day]||[]).filter(id=>!vis.has(id)));savePL();goTo=VIEW==="card"?d.t:null;render();toast(`${d.t+1}번째로 옮겼어요`);},190);};
-$("list").addEventListener("pointerdown",e=>{if(DR||PD||e.button>0)return;const c=e.target.closest("[data-rz]");if(!c||e.target.closest("a,select,summary,.btn,.lh,.mv"))return;const el=[...c.children].find(k=>k.contains(e.target));if(!el)return;
+$("list").addEventListener("pointerdown",e=>{if(DR||PD||e.button>0)return;const c=e.target.closest("[data-rz]");if(!c||e.target.closest("select,summary,.btn,.lh,.mv"))return;const el=[...c.children].find(k=>k.contains(e.target));if(!el)return;
  PD={c,el,id:e.pointerId,px:e.clientX,py:e.clientY,x0:e.clientX,y0:e.clientY,tm:setTimeout(rzStart,380)};});
 document.addEventListener("pointermove",e=>{if(PD&&e.pointerId===PD.id){PD.px=e.clientX;PD.py=e.clientY;if(Math.hypot(e.clientX-PD.x0,e.clientY-PD.y0)>8){clearTimeout(PD.tm);PD=null;}}
  else if(DR&&e.pointerId===DR.id){DR.px=e.clientX;DR.py=e.clientY;}});
