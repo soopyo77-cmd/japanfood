@@ -898,6 +898,8 @@ const mdTick=()=>{const d=MD;if(!d)return;if(!d.c.isConnected){mdAbort();return;
  if(t!==d.t){d.t=t;const sh=d.sz[f]+d.gap;d.kids.forEach((k,j)=>{if(j===f)return;const s=f<t&&j>f&&j<=t?-sh:f>t&&j>=t&&j<f?sh:0;k.style.transform=s?`translate${ax}(${s}px)`:"";});}
  /* 파란 줄: 놓을 자리 옆에 두되, 가로(카드 보기)에선 보이는 창 안에 가둠(스크롤돼도 화면 밖으로 안 사라지게) */
  let ls=(t>f?en(t)-d.sz[f]:d.off[t])-Math.max(2,d.gap/2)-1.5;if(d.x)ls=Math.max(d.c.scrollLeft,Math.min(d.c.scrollLeft+d.c.clientWidth-3,ls));d.line.style[d.x?"left":"top"]=ls+"px";
+ /* 줄이 끌고 있는 카드 위에 겹치면(카드가 한 장씩 넓게 보일 때 등) 숨김 */
+ d.line.style.display=(t===f||(ls+1.5>d.off[f]+tr-1&&ls+1.5<d.off[f]+tr+d.sz[f]+1))?"none":"";
  d.raf=requestAnimationFrame(mdTick);};
 const mdEnd=cancel=>{const d=MD;if(!d)return;MD=null;cancelAnimationFrame(d.raf);SWALLOW=Date.now()+350;d.line.remove();
  if(cancel||d.t===d.from||d.day!==st.day){d.el.style.transition="transform .2s var(--ease)";d.kids.forEach(k=>{k.style.transform="";});setTimeout(()=>mdClean(d),220);return;}
