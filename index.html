@@ -155,8 +155,13 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .empty button{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:color-mix(in srgb,#191f28 92%,transparent);color:#fff;padding:10px 16px;border-radius:14px;backdrop-filter:blur(8px);box-shadow:var(--sh2);font-size:15px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease);z-index:9;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.nmini{display:none;align-items:center;justify-content:space-between;gap:10px}.nmini span{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}.nmini svg{color:var(--acc)}.nmini b{color:var(--ink);font-weight:700}
-body[data-near="1"] .near:not(.open){padding:10px 12px 10px 16px}body[data-near="1"] .near:not(.open)>:not(.nmini){display:none}body[data-near="1"] .near:not(.open)>.nmini{display:flex}
+.nmini{display:none;align-items:center;justify-content:space-between;gap:10px}
+.nsel{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;height:40px;padding:0 12px;border-radius:12px;background:var(--alt);cursor:pointer}
+.nsel svg{color:var(--acc);flex:none}.nsel b{color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nsel .cv{color:var(--mute);font-size:12px;margin-left:auto;padding-left:4px}
+.nsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.btn.geo2{flex:none;min-height:40px;gap:6px;padding:0 12px}
+body[data-tab=near][data-near="1"] #nearBand{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:saturate(1.8) blur(16px);-webkit-backdrop-filter:saturate(1.8) blur(16px);padding-top:4px;padding-bottom:4px}
+body[data-near="1"] .near:not(.open){padding:8px;margin:4px 0}body[data-near="1"] .near:not(.open)>:not(.nmini){display:none}body[data-near="1"] .near:not(.open)>.nmini{display:flex}
 body[data-tab=near] #stat,body[data-tab=near][data-near="1"] header .hd p{display:none}
 body[data-tab=near]:not([data-near="1"]) :is(.meta,#list){display:none}
 .lst li{display:flex;align-items:center}.lst li>button[data-go]{flex:1;min-width:0}
@@ -305,7 +310,7 @@ input,select{min-height:40px;padding:7px 11px}
 </header>
 <div class="band" id="nearBand"><div class="wrap">
   <section class="near" id="near" aria-label="내 주변 찾기">
-    <div class="nmini"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b id="nmLbl"></b> 기준</span><button class="chip" id="nearChg" type="button">위치 바꾸기</button></div>
+    <div class="nmini"><label class="nsel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b id="nmLbl"></b><span class="cv" aria-hidden="true">▾</span><select id="base2" aria-label="기준 장소 바꾸기"></select></label><button class="btn map geo2" id="geo2" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>내 위치로 찾기</button></div>
     <div class="nh"><h2>내 주변 맛집 찾기</h2><span id="nearNote">일본에 있으면 "내 위치로 찾기", 여행 전이면 역·명소를 골라 보세요.</span></div>
     <div class="row">
       <button class="btn map geo" id="geo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>내 위치로 찾기</button>
@@ -834,7 +839,7 @@ L=D.filter(d=>(T==="near"?(N&&d.dk!=null&&d.dk<=30):T==="saved"?favs.has(d.id):(
 if(N){const op=d=>["open","soon"].includes(opK(d));const nx=new Map(L.map(d=>[d,op(d)?-1:OH.nextIn(d.hours)]));const far=d=>d.dk>3?1:0;L.sort((a,b)=>{if(far(a)!==far(b))return far(a)-far(b);const A=nx.get(a),B2=nx.get(b);if(A!==B2)return A-B2||0;return a.dk-b.dk;});}
 if(T==="saved"){if(st.day>0)L=route(L.filter(d=>dayOf(d)===st.day));else if(st.day===-1)L=L.filter(d=>!dayOf(d));renderPlan();}
 $("count").textContent=T==="near"?(N?`${N.label} 기준 영업 중·가까운 순 · ${L.length}곳`:"내 주변 맛집"):T==="saved"?(st.day>0?`${st.day}일차 · ${L.length}곳 · 동선 순서`:st.day===-1?`날짜 미정 · ${L.length}곳`:`찜한 곳 · ${L.length}곳`):`${st.city==="all"||!st.city?"전체 도시":cname(st.city)}${st.area?" · "+st.area:""} · ${L.length}곳`;
-$("near").classList.toggle("on",!!N);document.body.dataset.near=st.near?"1":"";$("nmLbl").textContent=st.near?st.near.label:"";$("nearOff").hidden=!N;$("favBd").textContent=favs.size||"";
+$("near").classList.toggle("on",!!N);document.body.dataset.near=st.near?"1":"";$("nmLbl").textContent=st.near?st.near.label:"";$("base2").value=st.near&&st.near.v||"";$("nearOff").hidden=!N;$("favBd").textContent=favs.size||"";
 if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 맛집이 없어요. 위의 구글 지도 링크로 주변을 찾아보세요.":"아직 기준 위치가 없어요."):T==="saved"?(favs.size?"이 날에 넣은 가게가 없어요. 카드 위의 날짜 칸에서 골라 넣어 보세요.":"아직 찜한 곳이 없어요. 카드 아래 하트(찜)를 눌러 가고 싶은 곳을 모아 보세요.<br><a class=\"chip\" href=\"#browse\" style=\"display:inline-flex;align-items:center;margin-top:12px;text-decoration:none\">둘러보러 가기</a>"):"조건에 맞는 가게가 없어요. 필터를 하나씩 풀어 보세요.";
 let oth=0;if(B&&q&&st.city!=="all")oth=D.filter(d=>d.city!==st.city&&[d.ko,d.ja,d.area,d.cat,d.desc,d.tip,d.mk,cname(d.city)].join(" ").toLowerCase().includes(q)).length;
 $("list").innerHTML=`<div class="empty">${oth?`다른 도시에서 '${esc(st.q.trim())}' ${oth}곳을 찾았어요.<br><button class="chip" id="srAll" style="margin-top:12px">전체 도시에서 보기</button>`:msg}${B&&!oth?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
@@ -877,12 +882,13 @@ $("favT").addEventListener("click",()=>{st.fav=!st.fav;render();});
 $("list").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;const on=!favs.has(id);on?favs.add(id):favs.delete(id);toast(on?"찜했어요 · 찜 탭에서 일정에 담을 수 있어요":"찜을 뺐어요");if(on){f.classList.remove("pop");void f.offsetWidth;f.classList.add("pop");}ls.set("jf-favs",[...favs]);if(st.fav&&document.body.dataset.tab==="browse"){render();}else{f.setAttribute("aria-pressed",favs.has(id));$("favT").textContent=`찜한 곳만 (${favs.size})`;$("favBd").textContent=favs.size||"";}return;}
 const c=e.target.closest("[data-copy]");if(c){copy(c.dataset.copy);return;}
 if(e.target.id==="srAll"){st.city="all";st.area="";ls.set("jf-city","all");if(location.hash!=="#browse")history.replaceState(null,"","#browse");all();return;}if(e.target.id==="reset"){st.area="";st.cat="";st.q="";st.p="";st.fav=false;st.sit.clear();$("q").value="";$("price").value="";all();}});
-$("base").innerHTML=`<option value="">가까운 역·명소 고르기</option>`+CITY.slice(1).map(([k,ko])=>`<optgroup label="${ko}">${BASE[k].map((b,i)=>`<option value="${k}:${i}">${esc(b[0])}</option>`).join("")}</optgroup>`).join("");
+$("base").innerHTML=$("base2").innerHTML=`<option value="">가까운 역·명소 고르기</option>`+CITY.slice(1).map(([k,ko])=>`<optgroup label="${ko}">${BASE[k].map((b,i)=>`<option value="${k}:${i}">${esc(b[0])}</option>`).join("")}</optgroup>`).join("");
 const cityAt=(la,lo,lb)=>{let best=null,bd=80;const cnt={};D.forEach(d=>{if(d.lat==null)return;const k=km(la,lo,d.lat,d.lng);if(k<bd){bd=k;best=d;}if(k<=1.2)cnt[d.city+"|"+d.area]=(cnt[d.city+"|"+d.area]||0)+1/(k+.3);});if(!best)return null;let a=best.area,c=best.city,m=0;Object.entries(cnt).forEach(([x,v])=>{const[cc,aa]=x.split("|");if(cc===c&&v>m){m=v;a=aa;}});if(lb){const ws=lb.replace(/역/g,"").split(/[()·\s]+/).filter(w=>w.length>1);const AS=[...new Set(D.filter(d=>d.city===c).map(d=>d.area))];const hit=AS.find(x=>ws.some(w=>x.split("·").some(y=>y===w||y.startsWith(w)||w.startsWith(y))));if(hit)a=hit;}return{city:c,area:bd<=3?a:""};};
 const setNear=n=>{st.near=n;$("near").classList.remove("open");ls.set("jf-base",n);if(n){const c=cityAt(n.lat,n.lng,n.v?n.label:"");if(c){st.city=c.city;st.area=c.area;ls.set("jf-city",c.city);ls.set("jf-area",c.area);}}if(!n){$("base").value="";$("nearNote").textContent="일본에 있으면 \"내 위치로 찾기\", 여행 전이면 역·명소를 골라 보세요.";}else{$("nearNote").textContent="거리는 직선거리 기준 대략적인 값이에요.";}renderNoren();renderAreas();render();if(n)$("count").scrollIntoView({behavior:"smooth",block:"start"});};
 $("base").addEventListener("change",e=>{const v=e.target.value;if(!v){setNear(null);return;}const[k,i]=v.split(":");const b=BASE[k][+i];setNear({lat:b[1],lng:b[2],label:b[0],v});});
 $("nearOff").addEventListener("click",()=>{setNear(null);});
-$("nearChg").addEventListener("click",()=>{$("near").classList.add("open");});
+$("base2").addEventListener("change",e=>{const v=e.target.value;if(!v)return;$("base").value=v;$("base").dispatchEvent(new Event("change"));});
+$("geo2").addEventListener("click",()=>$("geo").click());
 $("geo").addEventListener("click",()=>{const g=$("geo");if(!navigator.geolocation){toast("이 브라우저에서는 위치를 쓸 수 없어요. 역을 골라 주세요");return;}g.disabled=true;g.classList.add("busy");
 navigator.geolocation.getCurrentPosition(p=>{g.disabled=false;g.classList.remove("busy");const la=p.coords.latitude,lo=p.coords.longitude;if(!D.some(d=>d.lat!=null&&km(la,lo,d.lat,d.lng)<150)){$("nearNote").textContent="지금은 일본 밖에 있어요. 여행 전에는 아래에서 역·명소를 골라 미리 보세요.";toast("일본 밖이라 역·명소로 골라 보세요");$("base").focus();return;}$("base").value="";setNear({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),label:"내 위치"});},
 e=>{g.disabled=false;g.classList.remove("busy");toast(e.code===1?"위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 역을 골라 주세요":"위치를 가져오지 못했어요. 잠시 후 다시 시도하거나 역을 골라 주세요");},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
