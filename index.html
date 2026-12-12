@@ -175,7 +175,7 @@ details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summar
 .mpin.on{box-shadow:0 0 0 3px #12b76a,0 2px 8px rgb(0 0 0/.28)}.mpin.off{opacity:.5;filter:grayscale(.7)}
 .mlive{width:18px!important;height:18px!important;border-radius:50%;background:#3182f6;border:3px solid #fff;box-shadow:0 0 0 0 rgb(49 130 246/.5),0 1px 4px rgb(0 0 0/.3);animation:mpulse 2s infinite}@keyframes mpulse{0%{box-shadow:0 0 0 0 rgb(49 130 246/.5),0 1px 4px rgb(0 0 0/.3)}70%{box-shadow:0 0 0 14px rgb(49 130 246/0),0 1px 4px rgb(0 0 0/.3)}100%{box-shadow:0 0 0 0 rgb(49 130 246/0),0 1px 4px rgb(0 0 0/.3)}}
 .mloc{position:absolute;right:10px;bottom:28px;z-index:500;width:40px;height:40px;border-radius:12px;border:1px solid #d6dbe1;background:#fff;color:var(--acc);display:grid;place-items:center;box-shadow:0 2px 8px rgb(0 0 0/.18);cursor:pointer}.mloc svg{width:22px;height:22px}.mloc.on{background:var(--acc);color:#fff;border-color:var(--acc)}.mloc.busy svg{animation:spin 1s linear infinite}
-.mpin b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.mpin b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:var(--bt-r,12px);font-family:inherit;font-weight:600;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center;padding:.9px 4px 0}
 .mroute{position:absolute;left:56px;right:10px;top:10px;z-index:1000;background:var(--acc);color:#fff;border-radius:14px;box-shadow:var(--sh2);padding:10px 12px;display:flex;align-items:center;gap:10px}.mroute .mrt{flex:1;min-width:0;display:grid;gap:2px}.mroute b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mroute span{font-size:13px;opacity:.92}.mroute button{flex:none;border:0;border-radius:10px;background:rgb(255 255 255/.22);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer}
 .mcard{position:absolute;left:56px;right:10px;top:10px;z-index:1000;background:var(--card);border-radius:16px;box-shadow:var(--sh2);padding:12px;display:grid;gap:10px}
 /* 지도 탭 */
@@ -345,10 +345,10 @@ input,select{min-height:40px;padding:7px 11px}
 .sc .chip{flex:none;white-space:nowrap}
 .hrs .hn{font-weight:700;margin-top:8px}.hrs .hn:first-child{margin-top:0}.hrs .hn+.hl,.hrs .hn~.hl{padding-left:0}
 /* 찜 순서 번호 */
-.rk{font-weight:800;color:#fff;background:var(--acc);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-size:12px}
-/* 번호 글자를 칸 정가운데에: 카드 태그 줄에서는 .tag span 규칙이 inline-flex·줄높이를 덮어써 글자가 위로 떠 보였음 */
-.rk,.top .tag span.rk{display:inline-grid;place-items:center;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0}
-.top .tag span.rk{padding:2px 6px 0;min-width:22px;justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
+/* 번호 박스(공통): 칩과 같은 토큰 — 중립 배경(--alt)+본문 글자(--ink), 둥글기 --bt-r, 글꼴 버튼과 같은 14px/600. 선택(끌리는 줄)은 강조색 2상태. 글자는 정가운데 */
+.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:2.2px 6px 0;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+.clp .dg .rk{background:var(--acc);color:#fff}
+.top .tag span.rk{height:24px;min-width:24px;padding:2.8px 6px 0;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
