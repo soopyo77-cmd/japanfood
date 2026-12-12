@@ -340,11 +340,13 @@ input,select{min-height:40px;padding:7px 11px}
 .lst .mv{width:30px;height:20px;font-size:10px;display:grid;place-items:center;padding:0;text-align:center;border:1px solid var(--line);background:var(--card)}
 .lst .mvs{flex-direction:column;gap:2px;margin:0 6px 0 2px}
 [data-rz]>*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.lst[data-rz] li{transition:transform .22s var(--ease)}
-.lst.rz li.dg{position:relative;z-index:5;background:var(--card);border-radius:14px;box-shadow:var(--sh2);border-top-color:transparent}
-.rail.rz{scroll-snap-type:none;gap:10px}
-.rail.rz>.card{flex:0 0 34%;max-height:150px;overflow:hidden;opacity:.8;transition:transform .22s var(--ease);scroll-snap-align:none}
-.rail.rz>.card.dg{flex-basis:62%;opacity:1;position:relative;z-index:5;box-shadow:var(--sh2)}
+[data-rz]>*{transition:transform .22s var(--ease),scale .25s var(--ease),filter .25s}
+.rz>*:not(.dg){scale:.86;filter:brightness(.6)}
+.lst.rz>li:not(.dg){scale:.94}
+.rz>.dg{position:relative;z-index:5;box-shadow:var(--sh2)}
+.lst.rz li.dg{background:var(--card);border-radius:14px;border-top-color:transparent}
+.rail.rz{scroll-snap-type:none}
+.rail.rz>.card{scroll-snap-align:none}
 </style>
 </head>
 <body>
@@ -1458,7 +1460,7 @@ const rzClean=d=>{cancelAnimationFrame(d.raf);d.kids.forEach(k=>{k.style.transfo
 const rzAbort=()=>{if(PD){clearTimeout(PD.tm);PD=null;}if(DR){const d=DR;DR=null;rzClean(d);}};
 const rzStart=()=>{const p=PD;PD=null;if(!p||!p.c.isConnected)return;const{c,el}=p,kids=[...c.children],x=c.classList.contains("rail");if(kids.length<2||!kids.includes(el))return;
  const sl0=c.scrollLeft;if(x){const b=el.getBoundingClientRect().left;c.classList.add("rz");el.classList.add("dg");c.scrollLeft=sl0+(el.getBoundingClientRect().left-b);}else{c.classList.add("rz");el.classList.add("dg");}
- const r=el.getBoundingClientRect();const t0=x?p.px-(r.left+r.width/2):0;
+ const r=el.getBoundingClientRect();const t0=0;
  DR={c,el,kids,x,id:p.id,from:kids.indexOf(el),px:p.px,py:p.py,p0:x?p.px:p.py,s0:x?c.scrollLeft:scrollY,t0,offs:kids.map(k=>rzOff(k,x)),sz:kids.map(k=>rzSz(k,x)),day:st.day,t:0,np:[]};
  DR.t=DR.from;kids.forEach(k=>{k.style.transition="";});el.style.transition="none";
  navigator.vibrate&&navigator.vibrate(12);DR.raf=requestAnimationFrame(rzTick);};
