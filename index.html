@@ -427,6 +427,7 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 .meta{margin-top:var(--sp1)}.dnav{margin:var(--sp2) 0}#plan .prow{margin-top:var(--sp2)}
 .stat>div{flex-wrap:nowrap;padding-left:4px!important;padding-right:4px!important}.stat b,.stat span{white-space:nowrap}.stat span{font-size:12px!important}
 }
+@media(min-width:481px){.trip .tr{max-width:480px}}
 </style>
 </head>
 <body>
@@ -628,6 +629,8 @@ const renderTrip=()=>{const el=$("trip");if(!el)return;const has=PL.s&&isoOk(PL.
  if(TRIP_OPEN)h+=`<div class="tf"><div class="tr"><label>시작<span class="dw"><span class="dv">${has?dotD(PL.s):"연.월.일"}</span><input type="date" id="tripS" value="${has?PL.s:""}"></span></label><label>종료<span class="dw"><span class="dv">${has?dotD(PL.e):"연.월.일"}</span><input type="date" id="tripE" value="${has?PL.e:""}"></span></label><button class="chip" id="tripOk" type="button">적용</button>${has?`<button class="chip bt-dg" id="tripNo" type="button">초기화</button>`:""}</div><span class="er" id="tripEr" role="alert"></span><span class="tx">정하면 찜 탭의 일차가 자동으로 만들어져요.</span></div>`;
  el.innerHTML=h;};
 renderTrip();
+/* PC: 투명 date input은 본문을 눌러도 달력이 안 열리고(아이콘만 열림) 글자도 안 보여 먹통처럼 보임 → 클릭 시 달력을 직접 연다. 지원 안 되면 키보드 입력 그대로 */
+$("trip").addEventListener("click",e=>{const i=e.target.closest("input[type=date]");if(i&&i.showPicker){try{i.showPicker();}catch(_){}}});
 $("trip").addEventListener("input",e=>{const i=e.target;if(i.type!=="date")return;i.previousElementSibling.textContent=dotD(i.value);});
 $("trip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="tripBtn"){TRIP_OPEN=!TRIP_OPEN;renderTrip();return;}
