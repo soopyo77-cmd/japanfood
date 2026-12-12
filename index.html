@@ -102,6 +102,9 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .swipe{font-size:13px;color:var(--mute);text-align:center;margin:0}
 .card{background:var(--card);border-radius:20px;box-shadow:var(--sh1);padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.opn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.opn .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.opn.open{color:light-dark(#03a55a,#3ad18b)}.opn.soon{color:light-dark(#e8710a,#ffa24c)}
 .tag{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px}
 .tag span{padding:3px 9px;border-radius:8px;background:var(--alt);color:var(--mute);font-weight:600;white-space:nowrap}
 .tag span.c{background:var(--acc-soft);color:var(--acc)}
@@ -315,7 +318,7 @@ input,select{min-height:40px;padding:7px 11px}
 {
 const CITY=[["all","전체","全国"],["sapporo","삿포로","札幌"],["kanazawa","가나자와","金沢"],["tokyo","도쿄","東京"],["yokohama","요코하마","横浜"],["nagoya","나고야","名古屋"],["kyoto","교토","京都"],["osaka","오사카","大阪"],["kobe","고베","神戸"],["nara","나라","奈良"],["hiroshima","히로시마","広島"],["fukuoka","후쿠오카","福岡"],["kagoshima","가고시마","鹿児島"],["okinawa","오키나와","沖縄"]];
 const CAT=["라멘·면","스시·해산물","고기·튀김","오코노미야키·길거리","향토 요리","디저트·카페","전골·이자카야"];
-const SIT=[["b","블로그 단골"],["i","SNS 화제"],["s","혼밥 편함"],["r","예약 가능"],["q","줄 짧은 편"],["m","아침 식사"],["x","늦은 밤"]];
+const SIT=[["o","지금 영업 중"],["b","블로그 단골"],["i","SNS 화제"],["s","혼밥 편함"],["r","예약 가능"],["q","줄 짧은 편"],["m","아침 식사"],["x","늦은 밤"]];
 /* city, 이름, 日本語, 종류, 동네, 가격대, 가격, 소개, 팁, 지도검색어, 영업, 표시(b 여러 출처에 반복 등장 s 혼밥 r 예약가능 n 예약불가 l 줄김 c 현금만 m 아침 x 심야), 추천메뉴, メニュー, 주문 일본어, 발음, 뜻 */
 const wonP=t=>{const r=parseFloat(ls.get("jf-rate",900))||900;const cv=m=>(Math.round(parseInt(m.replace(/,/g,""))*r/100/100)*100).toLocaleString("ko-KR");const RG=/(\d[\d,]*)(\s*~\s*)(\d[\d,]*)(\s*)엔/g,ONE=/(\d[\d,]*)(\s*)엔/g;const yen=t.replace(/약\s*/,"").replace(RG,"¥$1~¥$3").replace(ONE,"¥$1");const k=t.replace(RG,(_,a,b,c)=>cv(a)+"~"+cv(c)+"원").replace(ONE,(_,a)=>cv(a)+"원");return `<b class="won">${esc(k)}</b> <small class="yenS">${esc(yen)}</small>`;};
 const D=[
@@ -667,7 +670,48 @@ const cname=c=>CITY.find(x=>x[0]===c)[1];
 
 $("stat").innerHTML=`<div><b data-n="${D.length}">${D.length}</b><span>추천 맛집</span></div><div><b data-n="${CITY.length-1}">${CITY.length-1}</b><span>도시</span></div><div><b data-n="${new Set(D.map(d=>d.city+d.area)).size}">${new Set(D.map(d=>d.city+d.area)).size}</b><span>동네</span></div>`;
 const countUp=()=>{const bs=[...document.querySelectorAll("#stat b[data-n]")];const t0=performance.now(),dur=1100;bs.forEach(b=>b.textContent="0");const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);bs.forEach(b=>b.textContent=Math.round(+b.dataset.n*e).toLocaleString());if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
-const has=(d,k)=>k==="q"?!d.f.includes("l"):d.f.includes(k);
+/* open-now: parse Korean hours text → status in Japan time */
+const OH=(()=>{const DN="월화수목금토일";
+const dayset=sp=>{sp=sp.replace(/요일/g,"").replace(/공휴일( 전날)?|시장 휴무일/g,"").trim();const out=new Set();
+ for(let tk of sp.split(/[·,]/)){tk=tk.trim();if(!tk)continue;
+  if(tk==="평일"){[0,1,2,3,4].forEach(x=>out.add(x));continue}
+  if(tk==="주말"){out.add(5);out.add(6);continue}
+  let m=tk.match(/^([월화수목금토일])~([월화수목금토일])$/);if(m){let a=DN.indexOf(m[1]),b=DN.indexOf(m[2]);for(let i=a;;i=(i+1)%7){out.add(i);if(i===b)break}continue}
+  if(tk.length===1&&DN.includes(tk)){out.add(DN.indexOf(tk));continue}
+  return null;}
+ return out.size?out:null;};
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const ranges=str=>{const r=[];for(const part of str.split(/,\s*/)){const m=part.trim().match(/^(\d{1,2}:\d{2})~(다음 ?날 ?)?(\d{1,2}:\d{2})$/);if(!m)return null;let a=mins(m[1]),b=mins(m[3]);if(m[2]||b<=a)b+=1440;r.push([a,b]);}return r.length?r:null;};
+const cache=new Map();
+const parse=h=>{if(cache.has(h))return cache.get(h);let res=null;
+ if(h&&!h.includes("▸")){const week=Array(7).fill(undefined);let def;
+  const lines=h.split("\n").flatMap(l=>l.split(/\s+\/\s+/));
+  for(const raw of lines){const l=raw.trim().replace(/\s*전후$/,"");
+   if(l==="24시간"){def=[[0,1440]];continue}
+   const r0=ranges(l);if(r0){if(def===undefined)def=r0;continue}
+   let m=l.match(/^(.+?)\s+(휴무|\d{1,2}:\d{2}~.*|~\d{1,2}:\d{2})$/);if(!m)continue;
+   const ds=dayset(m[1]);if(!ds){if(def===undefined&&m[2]!=="휴무"){const r=ranges(m[2]);if(r)def=r;}continue;}
+   let v;if(m[2]==="휴무")v=[];else if(m[2].startsWith("~")){v="E"+mins(m[2].slice(1));}else{v=ranges(m[2]);if(!v)continue;}
+   ds.forEach(x=>{if(week[x]===undefined)week[x]=v});}
+  if(def!==undefined||week.some(x=>x!==undefined)){
+   res=week.map(v=>{if(typeof v==="string"){if(!def)return undefined;const e=+v.slice(1);const d=def.map(r=>[...r]);const last=d[d.length-1];last[1]=e<=last[0]?e+1440:e;return d;}return v===undefined?def:v;});}}
+ cache.set(h,res);return res;};
+const hm=m=>{if(m===1440)return "24:00";if(m>1440)return "새벽 "+hm(m-1440);return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
+const now=()=>{const t=new Date(Date.now()+9*3600e3);return{dw:(t.getUTCDay()+6)%7,m:t.getUTCHours()*60+t.getUTCMinutes()}};
+const status=(h,n=now())=>{const w=parse(h);if(!w)return null;const today=w[n.dw],yest=w[(n.dw+6)%7];
+ for(const[a,b]of(yest||[]))if(b>1440&&n.m<b-1440)return{k:b-1440-n.m<=60?"soon":"open",t:hm(b)};
+ if(today===undefined)return null;
+ if(!today.length)return{k:"off"};
+ for(const[a,b]of today)if(n.m>=a&&n.m<b)return{k:b-n.m<=60?"soon":"open",t:hm(b)};
+ const nx=today.find(([a])=>a>n.m);if(nx)return{k:"before",t:hm(nx[0])};
+ return{k:"done"};};
+return{status,parse};})();
+const byId=new Map(D.map(d=>[d.id,d]));
+const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}`;};
+const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
+const updOpen=()=>document.querySelectorAll(".opn[data-id]").forEach(e=>{const d=byId.get(e.dataset.id);if(!d)return;e.className="opn "+opK(d);e.innerHTML=opH(d);});
+setInterval(updOpen,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updOpen();});
+const has=(d,k)=>k==="o"?["open","soon"].includes(opK(d)):k==="q"?!d.f.includes("l"):d.f.includes(k);
 const renderNoren=()=>{$("noren").innerHTML=CITY.map(([k,ko,jp])=>`<button class="nb" data-c="${k}" aria-pressed="${!st.near&&st.city===k}">${ko}<span class="n">${k==="all"?D.length:D.filter(d=>d.city===k).length}</span></button>`).join("");};
 const renderAreas=()=>{if(st.city==="all"){$("areas").innerHTML="";return;}const A=[...new Set(D.filter(d=>d.city===st.city).map(d=>d.area))];
 $("areas").innerHTML=`<span class="lbl">동네</span><div class="sc">`+[["","전체 동네"],...A.map(a=>[a,a])].map(([v,l])=>`<button class="chip area" data-area="${esc(v)}" aria-pressed="${st.area===v}">${esc(l)}</button>`).join("")+`</div>`;};
@@ -681,7 +725,7 @@ const gmap=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURICompon
 const card=d=>`<article class="card">
 <div class="top"><div class="tag"><span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span></div>
 <button class="ic" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${star}</button></div>
-<div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div></div>
+<div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div>${OH.status(d.hours)?`<div class="opn ${opK(d)}" data-id="${esc(d.id)}" title="일본 시간 기준">${opH(d)}</div>`:""}</div>
 <p>${esc(d.desc)}</p>
 <div class="tag bd">${badges(d)}</div>
 <dl class="facts">${d.dk!=null?`<dt>거리</dt><dd><span class="dist">${fmtD(d.dk)}</span></dd>`:""}<dt>가격</dt><dd>${wonP(d.price)}</dd>${d.addr?`<dt>주소</dt><dd class="addr">${esc(d.addr)}</dd>`:""}<dt>영업</dt><dd class="hrs">${hrsH(d.hours)}</dd>${d.tip?`<dt>팁</dt><dd>${esc(d.tip)}</dd>`:""}</dl>
