@@ -180,7 +180,7 @@ details.info{margin-top:6px;font-size:12px;color:var(--mute)}details.info summar
 .mct b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mct span{font-size:12.5px;color:var(--mute);display:flex;gap:6px}.mct em{font-style:normal;font-weight:700;color:var(--ink)}.mct .ld{color:var(--acc);font-weight:600}.mct .opn{margin:0;font-size:12.5px}
 .mcard .lh{appearance:none;border:0;background:none;width:40px;height:40px;display:grid;place-items:center;color:var(--mute);cursor:pointer}.mcard .lh svg{width:22px;height:22px}.mcard .lh[aria-pressed=true]{color:#f04452}.mcard .lh[aria-pressed=true] path{fill:currentColor}
 .mc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc2 .btn{justify-content:center}
-.leaflet-container{font:inherit}
+.leaflet-container{font:inherit;background:#f2efe9;word-break:normal;letter-spacing:normal;-webkit-tap-highlight-color:transparent}.leaflet-container img{max-width:none!important;max-height:none!important}.leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}.mapw{-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}#map{touch-action:none}
 #rateRf{position:relative}#rateRf::after{content:"";position:absolute;inset:-9px}
 .nmini{display:none;align-items:center;justify-content:space-between;gap:10px}
 .nsel{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;height:40px;padding:0 12px;border-radius:12px;background:var(--alt);cursor:pointer}
@@ -1190,7 +1190,7 @@ const card=d=>`<article class="card">
 <div class="foot"><div class="btns"><button class="btn" data-copy="${esc(d.ja)}">일본어 이름 복사</button><a class="btn map" href="${gmap(d)}" target="_blank" rel="noopener">구글 지도 ›</a><button class="btn hrt" type="button" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${heart}<span>찜</span></button></div></div>
 </article>`;
 let VIEW=ls.get("jf-view","card"),goTo=null,MAP=null,LFP=null;let LIM=20,LKEY="";const PG=20;
-const needLF=()=>LFP||(LFP=new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();const c=document.createElement("link");c.rel="stylesheet";c.href="leaflet/leaflet.css";document.head.appendChild(c);const sc=document.createElement("script");sc.src="leaflet/leaflet.js";sc.onload=()=>ok();sc.onerror=()=>{LFP=null;no();};document.head.appendChild(sc);}));
+const needLF=()=>LFP||(LFP=new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();let n=0;const one=()=>{if(++n===2)ok();};const c=document.createElement("link");c.rel="stylesheet";c.href="leaflet/leaflet.css";c.onload=one;c.onerror=()=>{LFP=null;no();};document.head.appendChild(c);const sc=document.createElement("script");sc.src="leaflet/leaflet.js";sc.onload=one;sc.onerror=()=>{LFP=null;no();};document.head.appendChild(sc);}));
 let WID=null,GPS=null,liveM=null,accC=null,wantLive=false;
 const stopLive=keep=>{if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null;}if(!keep){liveM=accC=null;wantLive=false;}};
 const startLive=(m,center)=>{if(!navigator.geolocation){toast("이 브라우저에서는 위치를 쓸 수 없어요");return;}stopLive(true);wantLive=true;const b=$("mloc");if(b&&center&&!GPS)b.classList.add("busy");
@@ -1230,7 +1230,7 @@ const mapFail=m=>{toast(m);VIEW="list";render();};
 const mapView=(Ls,T)=>{if(!navigator.onLine){mapFail("지도는 인터넷이 있어야 보여요. 목록으로 보여 드릴게요");return;}
  $("list").innerHTML=`<div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div>`;
  needLF().then(()=>{if(VIEW!=="map"||!$("map"))return;const Lf=window.L;
-  const m=MAP=Lf.map("map",{zoomControl:true,attributionControl:true,tap:true});
+  const m=MAP=Lf.map("map",{zoomControl:true,attributionControl:true});if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(MAP===m)m.invalidateSize({pan:false});else ro.disconnect();});ro.observe($("map"));}setTimeout(()=>{if(MAP===m)m.invalidateSize({pan:false});},300);
   Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
   const pts=Ls.filter(d=>d.lat!=null);const route=T==="saved"&&st.day>0;
   pts.forEach((d,i)=>{const k=opK(d),on=k==="open"||k==="soon";
