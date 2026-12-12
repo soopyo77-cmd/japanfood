@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>일본 맛집 추천</title>
 <meta name="description" content="삿포로부터 오키나와까지 13개 도시, 한국 여행자가 많이 찾는 일본 맛집 322곳. 내 주변 맛집, 지금 영업 중, 식당 일본어까지.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f4f6">
@@ -155,6 +155,8 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .empty button{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:color-mix(in srgb,#191f28 92%,transparent);color:#fff;padding:10px 16px;border-radius:14px;backdrop-filter:blur(8px);box-shadow:var(--sh2);font-size:15px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease);z-index:9;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+#rateRf{position:relative}#rateRf::after{content:"";position:absolute;inset:-9px}
 .nmini{display:none;align-items:center;justify-content:space-between;gap:10px}
 .nsel{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;height:40px;padding:0 12px;border-radius:12px;background:var(--alt);cursor:pointer}
 .nsel svg{color:var(--acc);flex:none}.nsel b{color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nsel .cv{color:var(--mute);font-size:12px;margin-left:auto;padding-left:4px}
@@ -387,7 +389,7 @@ const D=[
 ["sapporo", "스미레 스스키노점", "すみれ 札幌すすきの店", "라멘·면", "스스키노", 1, "약 1,000~1,300엔", "라드 막이 덮인 진한 미소 라멘의 대명사. 삿포로 미소 라멘 하면 가장 먼저 나오는 이름이에요.", "저녁~밤에 줄이 길어요. 국물이 뜨거우니 조심.", "すみれ 札幌すすきの店", "17:00~24:00\n일요일 쉬는 날 불규칙", "sxlb", "미소 라멘", "味噌ラーメン", "味噌ラーメンをください", "미소 라-멘오 쿠다사이", "미소 라멘 주세요", "札幌市中央区南3条西3丁目9-2 ピクシスビル2F"],
 ["sapporo", "니조시장 오이소", "二条市場 大磯", "스시·해산물", "오도리·타누키코지", 2, "약 2,000~4,000엔", "니조시장 안의 해산물 덮밥집. 성게·연어알·게를 넘치게 올린 덮밥 사진이 SNS 단골이에요.", "아침부터 열어요. 오전에 가야 줄이 짧아요.", "二条市場 大磯", "7:30~15:30, 17:00~21:00\n수요일 휴무", "smlib", "삼색 덮밥", "三色丼", "三色丼をください", "산쇼쿠동오 쿠다사이", "삼색 덮밥 주세요", "札幌市中央区南3条東2丁目 二条市場 角地"],
 ["sapporo", "키노토야 오도리공원점", "きのとや 大通公園店", "디저트·카페", "오도리·타누키코지", 1, "약 300~1,200엔", "갓 구운 치즈타르트와 우유 소프트아이스크림으로 유명한 삿포로 케이크 가게.", "오도리공원 산책 중 들르기 좋아요.", "きのとや 大通公園店", "10:00~20:00\n1/1 휴무", "si", "치즈타르트", "焼きたてチーズタルト", "チーズタルトをください", "치-즈 타루토오 쿠다사이", "치즈타르트 주세요", "札幌市中央区大通西3丁目 大通ビッセ1F"],
-["sapporo", "롯카테이 삿포로 본점", "六花亭 札幌本店", "디저트·카페", "삿포로역", 1, "약 300~1,000엔", "버터샌드로 유명한 홋카이도 과자점 본점. 2층 카페에서만 파는 디저트도 있어요.", "기념품 구입과 카페를 한 번에.", "六花亭 札幌本店", "매장 10:00~17:30, 2층 카페 11:00~16:30\n카페는 수요일 휴무", "sb", "마루세이 버터샌드", "マルセイバターサンド", "マルセイバターサンドをください", "마루세이 바타-산도오 쿠다사이", "버터샌드 주세요", "札幌市中央区北4条西6-3-3"],
+["sapporo", "롯카테이 삿포로 본점", "六花亭 札幌本店", "디저트·카페", "삿포로역", 1, "약 300~1,000엔", "버터샌드로 유명한 홋카이도 과자점 본점. 2층 카페에서만 파는 디저트도 있어요.", "기념품 구입과 카페를 한 번에.", "六花亭 札幌本店", "10:00~17:30\n수요일 휴무\n2층 카페 11:00~16:30", "sb", "마루세이 버터샌드", "マルセイバターサンド", "マルセイバターサンドをください", "마루세이 바타-산도오 쿠다사이", "버터샌드 주세요", "札幌市中央区北4条西6-3-3"],
 ["sapporo", "마츠오 징기스칸 삿포로역전점", "松尾ジンギスカン 札幌駅前店", "고기·튀김", "삿포로역", 2, "약 2,500~4,000엔", "양념에 재운 양고기를 투구 모양 철판에 굽는 '양념 징기스칸'의 대표 브랜드.", "역 근처라 도착한 날 저녁으로 좋아요.", "松尾ジンギスカン 札幌駅前店", "11:00~15:00, 16:30~22:30\n12/31~1/2 휴무", "rb", "특상 징기스칸", "特上ジンギスカン", "特上ジンギスカンをください", "토쿠죠- 징기스칸오 쿠다사이", "특상 양고기 주세요", "札幌市中央区北3条西4丁目1-1 日本生命札幌ビルB1F"],
 ["sapporo", "네무로 하나마루 스텔라플레이스점", "回転寿司 根室花まる JRタワーステラプレイス店", "스시·해산물", "삿포로역", 2, "약 2,000~4,000엔", "홋카이도 해산물 회전초밥의 최강자. 대기 1~2시간이 흔한 줄로 SNS에서도 유명해요.", "도착하면 바로 번호표를 뽑고 쇼핑하며 기다리세요.", "回転寿司 根室花まる JRタワーステラプレイス店", "11:00~22:00\nL.O. 21:30\n스텔라플레이스 휴관일 휴무", "slib", "연어알 군함", "いくら軍艦", "いくらをください", "이쿠라오 쿠다사이", "연어알 주세요", "札幌市中央区北5条西2丁目 JRタワーステラプレイス6F"],
 ["sapporo", "원조 삿포로 라멘 요코초", "元祖さっぽろラーメン横丁", "라멘·면", "스스키노", 1, "약 900~1,300엔", "스스키노의 좁은 골목에 라멘집 17곳이 모인 라멘 골목. 밤에 붉은 간판 골목 사진이 유명해요.", "가게마다 맛이 달라요. 미소 버터 콘이 삿포로 스타일.", "元祖さっぽろラーメン横丁", "▸미소긴 みそ吟\n11:00~1:00\n금·토 ~2:00\n일 ~24:00\n▸덴포 天鳳\n11:00~15:30, 17:00~2:00\n일 ~24:00\n▸데시카가 라멘 弟子屈ラーメン\n11:00~15:30, 16:30~1:00\n금·토 ~2:00\n주말 10:00 오픈\n▸히구마 ひぐま\n11:00~15:00, 18:00~1:00\n금·토 ~2:00\n일 ~22:00\n▸이치쿠라 一蔵\n12:00~24:00\n금·토 11:00~2:00\n▸아지노 카류 味の華龍\n20:00~1:00\n▸시라카바산소 白樺山荘\n18:00~2:00\n월·일 휴무\n금·토 ~3:00\n▸시미지미 しみじみ\n19:00~3:00\n금·토 ~5:00", "sxb", "미소 버터 콘 라멘", "味噌バターコーンラーメン", "味噌バターコーンラーメンをください", "미소 바타- 코-온 라-멘오 쿠다사이", "미소 버터 콘 라멘 주세요", "札幌市中央区南5条西3丁目 N・グランデビル1F"],
@@ -403,7 +405,7 @@ const D=[
 ["sapporo", "기타카로 삿포로 본관", "北菓楼 札幌本館", "디저트·카페", "삿포로역", 1, "약 200~1,000엔", "안도 다다오가 리모델링한 건물의 홋카이도 과자점. 2층 서가 카페가 예뻐요.", "선물용 바움쿠헨이 인기예요.", "北菓楼 札幌本館", "10:00~18:00", "ib", "몽 슈크림", "夢不思議", "夢不思議をください", "유메후시기오 쿠다사이", "유메후시기(슈크림) 주세요", "北海道札幌市中央区北1条西5-1-2"],
 ["sapporo", "하코다테 우니 무라카미 삿포로점", "函館うに むらかみ 日本生命札幌ビル店", "스시·해산물", "삿포로역", 3, "6,000엔대~", "무첨가 생성게로 유명한 성게 전문점. 성게 덮밥 사진이 많이 올라와요.", "가격이 높아요. 시세에 따라 달라져요.", "函館うに むらかみ 日本生命札幌ビル店", "11:30~14:00, 17:30~21:30", "b", "생성게 덮밥", "生うに丼", "生うに丼をください", "나마 우니동오 쿠다사이", "생성게 덮밥 주세요", "北海道札幌市中央区北3条西4-1-1 日本生命札幌ビル B1F"],
 ["kanazawa", "오미초 시장", "近江町市場", "스시·해산물", "오미초", 2, "약 300~2,000엔", "300년 넘은 가나자와의 부엌. 170곳 넘는 가게에서 겨울엔 대게, 단새우, 방어가 쏟아져요.", "크림 고로케 같은 간식은 현금만 받는 곳이 많아요. 오전이 신선하고 덜 붐벼요.", "近江町市場", "▸다이구치 수산 大口水産\n9:00~17:00\n수 휴무\n일 ~16:00\n▸이노야 井ノ弥 (해산물 덮밥)\n10:00~15:00\n토·일 9:30~\n▸오미초 식당 近江町食堂\n10:30~15:00, 17:00~21:30\n▸사시미야 刺身屋\n10:30~21:00\n토·일 9:30~", "smb", "해산물 덮밥, 게 크림 고로케", "海鮮丼", "これはいくらですか", "코레와 이쿠라데스카", "이거 얼마예요?", "石川県金沢市上近江町50"],
-["kanazawa", "모리모리 스시 오미초점", "もりもり寿し 近江町店", "스시·해산물", "오미초", 2, "약 2,000~4,000엔", "오미초 시장 안 회전초밥. 호쿠리쿠 바다의 노도구로(눈볼대), 단새우를 부담 없이.", "태블릿 주문이라 말이 안 통해도 괜찮아요. 점심엔 대기표를 먼저 뽑아 두세요.", "もりもり寿し 近江町店", "8:00~\n재료 소진 시 종료\n휴무는 바뀔 수 있어요", "smlb", "노도구로 초밥", "のどぐろ", "のどぐろをください", "노도구로오 쿠다사이", "노도구로 주세요", "石川県金沢市青草町88 近江町いちば館1F"],
+["kanazawa", "모리모리 스시 오미초점", "もりもり寿し 近江町店", "스시·해산물", "오미초", 2, "약 2,000~4,000엔", "오미초 시장 안 회전초밥. 호쿠리쿠 바다의 노도구로(눈볼대), 단새우를 부담 없이.", "태블릿 주문이라 말이 안 통해도 괜찮아요. 점심엔 대기표를 먼저 뽑아 두세요.", "もりもり寿し 近江町店", "8:00~\n재료가 떨어지면 일찍 닫아요\n휴무는 바뀔 수 있어요", "smlb", "노도구로 초밥", "のどぐろ", "のどぐろをください", "노도구로오 쿠다사이", "노도구로 주세요", "石川県金沢市青草町88 近江町いちば館1F"],
 ["kanazawa", "하쿠이치 히가시야마점", "箔一 東山店", "디저트·카페", "히가시차야", 1, "약 900엔", "금박 생산지 가나자와다운 간식. 소프트아이스크림을 금박 한 장으로 통째로 감싸 줘요.", "히가시차야 거리 입구에 있어요. 바람 부는 날은 금박이 날아가니 조심.", "箔一 東山店", "9:00~18:00\n카페 ~17:00\n연중무휴", "sbi", "금박 소프트아이스크림", "金箔ソフトクリーム", "金箔ソフトをひとつください", "킨파쿠 소프토오 히토츠 쿠다사이", "금박 소프트 하나 주세요", "石川県金沢市東山1-15-4"],
 ["kanazawa", "이키이키테이 오미초점", "いきいき亭 近江町店", "스시·해산물", "오미초", 2, "약 2,500~4,000엔", "오미초 시장에서 가장 많이 추천되는 카이센동집. 카운터에서 셰프가 바로 올려 줘요.", "아침 7시부터 열지만 금방 줄이 생겨요. 좌석이 적어요.", "いきいき亭 近江町店", "7:00~13:30\n금·토·일 7:00~14:30\n재료 소진 시 종료", "smlb", "카이센동", "海鮮丼", "おすすめの丼をください", "오스스메노 동오 쿠다사이", "추천 덮밥 주세요", "石川県金沢市青草町88 近江町いちば館1F"],
 ["kanazawa", "챔피언 카레 오미초점", "カレーのチャンピオン 近江町店", "향토 요리", "오미초", 1, "약 800~1,400엔", "1961년 창업한 가나자와 카레의 원조격. 걸쭉한 카레에 돈카츠와 양배추를 스테인리스 접시에 담아 줘요.", "포크로 먹는 게 가나자와식. 치즈 밀푀유 카츠 카레도 인기.", "カレーのチャンピオン 近江町店", "11:00~16:00\nL.O. 15:30", "sqb", "L 카츠 카레", "Lカツカレー", "Lカツカレーをください", "에루 카츠 카레-오 쿠다사이", "L 카츠 카레 주세요", "石川県金沢市青草町88 近江町いちば館B1F"],
@@ -737,7 +739,7 @@ const dayset=sp=>{sp=sp.replace(/요일/g,"").replace(/공휴일( 전날)?|시�
   return null;}
  return out.size?out:null;};
 const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
-const ranges=str=>{const r=[];for(const part of str.split(/,\s*/)){const m=part.trim().match(/^(\d{1,2}:\d{2})~(다음 ?날 ?)?(\d{1,2}:\d{2})$/);if(!m)return null;let a=mins(m[1]),b=mins(m[3]);if(m[2]||b<=a)b+=1440;r.push([a,b]);}return r.length?r:null;};
+const ranges=str=>{const r=[];for(const part of str.split(/,\s*/)){const u=part.trim().match(/^(\d{1,2}:\d{2})~$/);if(u){const a=mins(u[1]);r.push([a,a+480,1]);continue;}const m=part.trim().match(/^(\d{1,2}:\d{2})~(다음 ?날 ?)?(\d{1,2}:\d{2})$/);if(!m)return null;let a=mins(m[1]),b=mins(m[3]);if(m[2]||b<=a)b+=1440;r.push([a,b]);}return r.length?r:null;};
 const cache=new Map();
 const parse=h=>{if(cache.has(h))return cache.get(h);let res=null;
  if(h&&!h.includes("▸")){const week=Array(7).fill(undefined);let def;
@@ -758,7 +760,7 @@ const status=(h,n=now())=>{const w=parse(h);if(!w)return null;const today=w[n.dw
  for(const[a,b]of(yest||[]))if(b>1440&&n.m<b-1440)return{k:b-1440-n.m<=60?"soon":"open",t:hm(b)};
  if(today===undefined)return null;
  if(!today.length)return{k:"off"};
- for(const[a,b]of today)if(n.m>=a&&n.m<b)return{k:b-n.m<=60?"soon":"open",t:hm(b)};
+ for(const[a,b,u]of today)if(n.m>=a&&n.m<b)return u?{k:"open",t:"",u:1}:{k:b-n.m<=60?"soon":"open",t:hm(b)};
  const nx=today.find(([a])=>a>n.m);if(nx)return{k:"before",t:hm(nx[0])};
  return{k:"done"};};
 const nextIn=(h,n=now())=>{const w=parse(h);if(!w)return Infinity;for(let k=0;k<8;k++){const r=w[(n.dw+k)%7];if(!r)continue;for(const[a]of[...r].sort((x,y)=>x[0]-y[0]))if(k>0||a>n.m)return k*1440+a-n.m;}return Infinity;};
@@ -768,8 +770,8 @@ const CATI={"라멘·면":"1f35c","스시·해산물":"1f363","고기·튀김":"
 const icK=d=>{if(d._ic)return d._ic;let k=null;for(const t of[d.mk,d.ko])if(!k)for(const[n,re]of ICR)if(re.test(t)){k=n;break}return d._ic=k||CATI[d.cat]||"1f35a";};
 const icon=(d,c)=>`<span class="fic ${c||""}" aria-hidden="true"><img src="emoji/${icK(d)}.svg" alt="" width="28" height="28" decoding="async"></span>`;
 const byId=new Map(D.map(d=>[d.id,d]));
-const opS=d=>{const o=OH.status(d.hours);if(!o)return "";return `<span class="dot"></span>`+{open:`${o.t}까지`,soon:`곧 마감 ${o.t}`,before:`${o.t} 오픈`,done:"영업 끝",off:"오늘 휴무"}[o.k];};
-const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
+const opS=d=>{const o=OH.status(d.hours);if(!o)return "";return `<span class="dot"></span>`+{open:o.u?"재료 소진 시 마감":`${o.t}까지`,soon:`곧 마감 ${o.t}`,before:`${o.t} 오픈`,done:"영업 끝",off:"오늘 휴무"}[o.k];};
+const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:o.u?"영업 중 · 재료 소진 시 마감":`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}${/불규칙|바뀔 수|휴무일 수/.test(d.hours)?`<small class="chk">· 휴무 확인</small>`:""}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
 const updOpen=()=>document.querySelectorAll(".opn[data-id]").forEach(e=>{const d=byId.get(e.dataset.id);if(!d)return;e.className="opn "+opK(d);e.innerHTML=opH(d);});
 setInterval(updOpen,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updOpen();});
