@@ -715,7 +715,8 @@ const status=(h,n=now())=>{const w=parse(h);if(!w)return null;const today=w[n.dw
  for(const[a,b]of today)if(n.m>=a&&n.m<b)return{k:b-n.m<=60?"soon":"open",t:hm(b)};
  const nx=today.find(([a])=>a>n.m);if(nx)return{k:"before",t:hm(nx[0])};
  return{k:"done"};};
-return{status,parse};})();
+const nextIn=(h,n=now())=>{const w=parse(h);if(!w)return Infinity;for(let k=0;k<8;k++){const r=w[(n.dw+k)%7];if(!r)continue;for(const[a]of[...r].sort((x,y)=>x[0]-y[0]))if(k>0||a>n.m)return k*1440+a-n.m;}return Infinity;};
+return{status,parse,nextIn};})();
 const byId=new Map(D.map(d=>[d.id,d]));
 const opH=d=>{const o=OH.status(d.hours);if(!o)return "";const L={open:`영업 중 · ${o.t}까지`,soon:`곧 마감 · ${o.t}까지`,before:`영업 전 · ${o.t} 오픈`,done:"오늘 영업 끝",off:"오늘 쉬는 날"}[o.k];return `<span class="dot"></span>${L}`;};
 const opK=d=>{const o=OH.status(d.hours);return o?o.k:"";};
@@ -781,9 +782,9 @@ const render=()=>{const q=st.q.trim().toLowerCase();let L;const T=document.body.
 const N=T==="near"?st.near:null;D.forEach(d=>{d.dk=N&&d.lat!=null?km(N.lat,N.lng,d.lat,d.lng):null;});
 const B=T==="browse";
 L=D.filter(d=>(T==="near"?(N&&d.dk!=null&&d.dk<=30):T==="saved"?favs.has(d.id):(st.city==="all"||d.city===st.city)&&(!st.area||d.area===st.area)&&(!st.fav||favs.has(d.id)))&&(!B||(!st.cat||d.cat===st.cat)&&(!st.p||d.p==st.p)&&[...st.sit].every(k=>has(d,k))&&(!q||[d.ko,d.ja,d.area,d.cat,d.desc,d.tip,d.mk,cname(d.city)].join(" ").toLowerCase().includes(q))));
-if(N)L.sort((a,b)=>a.dk-b.dk);
+if(N){const op=d=>["open","soon"].includes(opK(d));const nx=new Map(L.map(d=>[d,op(d)?-1:OH.nextIn(d.hours)]));const far=d=>d.dk>3?1:0;L.sort((a,b)=>{if(far(a)!==far(b))return far(a)-far(b);const A=nx.get(a),B2=nx.get(b);if(A!==B2)return A-B2||0;return a.dk-b.dk;});}
 if(T==="saved"){if(st.day>0)L=route(L.filter(d=>dayOf(d)===st.day));else if(st.day===-1)L=L.filter(d=>!dayOf(d));renderPlan();}
-$("count").textContent=T==="near"?(N?`${N.label} 기준 가까운 순 · ${L.length}곳`:"내 주변 맛집"):T==="saved"?(st.day>0?`${st.day}일차 · ${L.length}곳 · 동선 순서`:st.day===-1?`날짜 미정 · ${L.length}곳`:`찜한 곳 · ${L.length}곳`):`${st.city==="all"?"전체 도시":cname(st.city)}${st.area?" · "+st.area:""} · ${L.length}곳`;
+$("count").textContent=T==="near"?(N?`${N.label} 기준 영업 중·가까운 순 · ${L.length}곳`:"내 주변 맛집"):T==="saved"?(st.day>0?`${st.day}일차 · ${L.length}곳 · 동선 순서`:st.day===-1?`날짜 미정 · ${L.length}곳`:`찜한 곳 · ${L.length}곳`):`${st.city==="all"?"전체 도시":cname(st.city)}${st.area?" · "+st.area:""} · ${L.length}곳`;
 $("near").classList.toggle("on",!!N);$("nearOff").hidden=!N;$("favBd").textContent=favs.size||"";
 if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 맛집이 없어요. 위의 구글 지도 링크로 주변을 찾아보세요.":"위의 ‘내 위치로 찾기’를 누르거나 가까운 역·명소를 골라 보세요."):T==="saved"?(favs.size?"이 날에 넣은 가게가 없어요. 카드 위의 날짜 칸에서 골라 넣어 보세요.":"아직 찜한 곳이 없어요. 카드의 별을 눌러 가고 싶은 곳을 모아 보세요."):"조건에 맞는 가게가 없어요. 테마 필터를 하나씩 풀어 보세요.";
 $("list").innerHTML=`<div class="empty">${msg}${B?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
