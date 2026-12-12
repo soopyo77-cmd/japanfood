@@ -140,7 +140,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .local .pr{color:var(--acc);font-weight:600}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.trip{margin-top:10px;font-size:13px}body:not([data-tab=near]) .trip{display:none}.trip .tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.trip input[type=date]{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.trip .tr{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%}.trip .tr label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.trip .tr .dw{position:relative;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.trip .tr .dv{font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:-.2px;pointer-events:none}.trip .tr .dw input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}.trip .tr .chip{flex:none;font-size:13px;min-height:38px;padding:0 10px}.trip .er{color:#f04452;flex-basis:100%}.trip .tx{color:var(--mute)}.cw{font-size:11.5px;font-weight:600;color:#f04452;background:color-mix(in srgb,#f04452 10%,var(--card));padding:2px 8px;border-radius:8px}.cw.q{color:var(--mute);background:var(--alt)}.hol{margin:6px 2px 0;font-size:12px;color:var(--mute)}
+.trip{margin-top:10px;font-size:13px}body:not([data-tab=near]) .trip{display:none}.trip .tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.trip input[type=date]{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.trip .tr{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%}.trip .tr label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.trip .tr .dw{position:relative;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.trip .tr .dv{font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:-.2px;pointer-events:none}.trip .tr .dw input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}.trip .tr .chip{flex:none}body:not(#_) .trip .tr .chip{padding:0 8px}.trip .tr{gap:4px}.trip .er{color:#f04452;flex-basis:100%}.trip .tx{color:var(--mute)}.cw{font-size:11.5px;font-weight:600;color:#f04452;background:color-mix(in srgb,#f04452 10%,var(--card));padding:2px 8px;border-radius:8px}.cw.q{color:var(--mute);background:var(--alt)}.hol{margin:6px 2px 0;font-size:12px;color:var(--mute)}
 .foot .btns{flex:1}.foot .btns .btn:not(.hrt){flex:1 1 0;justify-content:center;min-width:0}
 .btn{appearance:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--alt);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;transition:background .2s var(--ease),transform .15s var(--ease)}
 .btn:hover{background:color-mix(in srgb,var(--ink) 9%,var(--alt))}
@@ -355,6 +355,22 @@ input,select{min-height:40px;padding:7px 11px}
 .rail.rz{scroll-snap-type:none}
 .rail.rz>.card{scroll-snap-align:none;transform-origin:0 0;margin-right:calc(var(--cw,300px)*-.5)}
 .rail.rz>.card.dg{margin-right:calc(var(--cw,300px)*-.18)}
+/* ===== 버튼 통일 (유일한 버튼 스타일) =====
+ 새 버튼은 class="bt" 만 쓰세요. 강조: "bt bt-em", 삭제·위험: "bt bt-dg". 켜짐 상태(aria-pressed=true)는 자동으로 강조색.
+ 크기 38px · 글꼴 14px/600 · 모서리 12px 고정. 아이콘만 있는 버튼은 38×38. */
+:root{--bt-h:38px;--bt-r:12px}
+body :is(.bt,.btn:not(.dnav .btn),.chip,.nb,.mtog,.lmore,.mcity,.vseg button,#plan .chip,#plan .acts a,#plan .acts button,#bootRetry,.trip .tr .chip){appearance:none;-webkit-appearance:none;min-height:var(--bt-h);height:auto;padding:0 12px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0;border:0;border-radius:var(--bt-r);background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;cursor:pointer;text-align:center;box-sizing:border-box}
+body :is(.bt,.btn:not(.dnav .btn),.chip,.nb,.mtog,.lmore,.vseg button,#plan .chip,#plan .acts a,#plan .acts button,#bootRetry):is(button,a,span){display:inline-flex;align-items:center;justify-content:center}
+body .lmore{display:flex;width:100%;gap:6px}
+body .vseg{gap:6px;border:0;background:none;overflow:visible;border-radius:0}body .vseg button+button{border-left:0}
+body:not(#_) :is(.bt-em,.btn.map,.chip,.nb,.mtog,.vseg button)[aria-pressed=true],body:not(#_) :is(.bt-em,.btn.map){background:var(--acc);color:#fff;box-shadow:none}
+body:not(#_) :is(.btn.map,.bt-em):hover{background:color-mix(in srgb,#000 10%,var(--acc))}
+body:not(#_) :is(.bt-dg,.btn.hrt[aria-pressed=true]),body:not(#_) .bt-dg:is(.chip,.btn){background:color-mix(in srgb,#f04452 10%,var(--card));color:#f04452;box-shadow:none}
+body .btn.hrt{gap:5px}
+body :is(.bt,.btn,.chip,.nb,.mtog,.lmore):disabled{opacity:.4;cursor:default}
+body :is(.ic,.mloc,.dnav .btn){width:var(--bt-h);height:var(--bt-h);min-height:var(--bt-h);border-radius:var(--bt-r)}
+body .dnav .btn{padding:0;font-size:17px;font-weight:400;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+body :is(.mcard .lh,.lst .lh){min-width:var(--bt-h);min-height:var(--bt-h)}
 </style>
 </head>
 <body>
@@ -435,7 +451,7 @@ input,select{min-height:40px;padding:7px 11px}
 <script>
 /* 맛집 데이터(data.json)를 먼저 받은 뒤 아래 앱 스크립트를 실행한다 */
 (function(){const b=document.getElementById("boot");
-const fail=()=>{b.innerHTML='맛집 데이터를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button id="bootRetry" style="margin-top:8px;padding:10px 18px;border-radius:999px;border:1px solid #ccc;background:#fff;font:inherit;cursor:pointer">다시 불러오기</button>';document.getElementById("bootRetry").onclick=load;};
+const fail=()=>{b.innerHTML='맛집 데이터를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br><button id="bootRetry" class="bt" style="margin-top:8px">다시 불러오기</button>';document.getElementById("bootRetry").onclick=load;};
 const load=()=>{b.textContent="맛집 불러오는 중…";const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
 fetch("data.json",{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!Array.isArray(d)||!d.length)throw 0;clearTimeout(t);window.__DATA=d;
 const s=document.createElement("script");s.textContent=document.getElementById("app").textContent;document.body.appendChild(s);b.remove();}).catch(()=>{clearTimeout(t);fail()});};
@@ -553,7 +569,7 @@ const setTrip=(s,e)=>{if(!isoOk(s)||!isoOk(e))return "시작일과 종료일을 
 let TRIP_OPEN=false;
 const renderTrip=()=>{const el=$("trip");if(!el)return;const has=PL.s&&isoOk(PL.s)&&PL.e&&isoOk(PL.e);
  let h=`<button class="chip" id="tripBtn" type="button" aria-expanded="${TRIP_OPEN}">📅 ${has?`${tripDate(PL.s)} ~ ${tripDate(PL.e)} · ${PL.n-1}박 ${PL.n}일`:"여행 날짜 정하기 (선택)"}</button>`;
- if(TRIP_OPEN)h+=`<div class="tf"><div class="tr"><label>시작<span class="dw"><span class="dv">${has?dotD(PL.s):"연.월.일"}</span><input type="date" id="tripS" value="${has?PL.s:""}"></span></label><label>종료<span class="dw"><span class="dv">${has?dotD(PL.e):"연.월.일"}</span><input type="date" id="tripE" value="${has?PL.e:""}"></span></label><button class="chip" id="tripOk" type="button">적용</button>${has?`<button class="chip" id="tripNo" type="button">초기화</button>`:""}</div><span class="er" id="tripEr" role="alert"></span><span class="tx">정하면 찜 탭의 일차가 자동으로 만들어져요.</span></div>`;
+ if(TRIP_OPEN)h+=`<div class="tf"><div class="tr"><label>시작<span class="dw"><span class="dv">${has?dotD(PL.s):"연.월.일"}</span><input type="date" id="tripS" value="${has?PL.s:""}"></span></label><label>종료<span class="dw"><span class="dv">${has?dotD(PL.e):"연.월.일"}</span><input type="date" id="tripE" value="${has?PL.e:""}"></span></label><button class="chip" id="tripOk" type="button">적용</button>${has?`<button class="chip bt-dg" id="tripNo" type="button">초기화</button>`:""}</div><span class="er" id="tripEr" role="alert"></span><span class="tx">정하면 찜 탭의 일차가 자동으로 만들어져요.</span></div>`;
  el.innerHTML=h;};
 renderTrip();
 $("trip").addEventListener("input",e=>{const i=e.target;if(i.type!=="date")return;i.previousElementSibling.textContent=dotD(i.value);});
@@ -580,12 +596,12 @@ const shareUrl=()=>{const F=D.filter(d=>favs.has(d.id)),out=[];for(let k=1;k<=PL
 const readShare=h=>{let t=null;const ti=h.indexOf("&t=");if(ti>=0){const m=h.slice(ti+3).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})$/);if(m)t=[`${m[1]}-${m[2]}-${m[3]}`,`${m[4]}-${m[5]}-${m[6]}`];h=h.slice(0,ti);}const parts=h.slice(2).split(".");const n=parseInt(parts.shift())||2;const items=parts.map(p=>{const[c,dy]=p.split("-");const d=byCode.get(c);return d?{d,day:+dy||0}:null}).filter(Boolean);return items.length?{n,items,t}:null;};
 const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved"){return;}
  let h="";const S=st.share;
- if(S)h+=`<div class="shr"><b>공유받은 찜 ${S.items.length}곳이 있어요</b><button class="chip" id="shrAdd">내 찜에 추가</button><button class="chip" id="shrNo" style="background:transparent;box-shadow:none">닫기</button></div>`;
+ if(S)h+=`<div class="shr"><b>공유받은 찜 ${S.items.length}곳이 있어요</b><button class="chip" id="shrAdd">내 찜에 추가</button><button class="chip" id="shrNo">닫기</button></div>`;
  const F=D.filter(d=>favs.has(d.id));
  if(F.length){const cnt=k=>F.filter(d=>dayOf(d)===k).length;
   h+=`<div class="prow"><button class="chip" data-day="0" aria-pressed="${st.day===0}">전체<small>${F.length}</small></button>`;
   for(let k=1;k<=PL.n;k++)h+=`<button class="chip" data-day="${k}" aria-pressed="${st.day===k}">${k}일차${wdOf(k)>=0?" · "+DNK[wdOf(k)]:""}<small>${cnt(k)}</small></button>`;
-  h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
+  h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip bt-dg" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
   h+=`<div class="acts">${dl.length?`<a href="${dirUrl(dl.slice(0,11))}" target="_blank" rel="noopener">🗺 ${st.day}일차 동선 지도로 보기</a>`:""}<button id="shrMk" type="button">🔗 찜 목록 공유</button></div>${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
   if(dl.length>1)h+=`<p class="rzh">카드를 꾹 눌러 끌면 순서를 바꿀 수 있어요.${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
