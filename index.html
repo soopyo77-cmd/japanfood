@@ -109,7 +109,8 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 #plan .acts a,#plan .acts button{font-size:13px;font-weight:600;min-height:32px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit}
 #plan .shr{background:var(--acc-soft);border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #plan .shr b{flex:1 1 100%}
-.daysel{font:inherit;font-size:12.5px;font-weight:600;min-height:28px;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-right:auto}
+.daysel{font:inherit;font-size:12px;font-weight:600;min-height:24px;height:24px;padding:0 4px 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:0;flex:0 0 auto}
+.top .tag span{height:24px;display:inline-flex;align-items:center}
 .opn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
 .opn .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 .opn.open{color:light-dark(#03a55a,#3ad18b)}.opn.soon{color:light-dark(#e8710a,#ffa24c)}
@@ -766,8 +767,8 @@ $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");
  if(b.id==="shrAdd"){const S=st.share;if(S.n>PL.n)PL.n=S.n;S.items.forEach(({d,day})=>{favs.add(d.id);if(day&&!dayOf(d))PL.a[d.id]=day;});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
  if(b.id==="shrNo"){st.share=null;render();}});
 const card=d=>`<article class="card">
-<div class="top"><div class="tag"><span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span></div>
-${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}<button class="ic" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${star}</button></div>
+<div class="top"><div class="tag"><span class="c">${cname(d.city)}</span><span>${esc(d.area)}</span><span>${esc(d.cat)}</span>${document.body.dataset.tab==="saved"?`<select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차</option>`).join("")}</select>`:""}</div>
+<button class="ic" data-fav="${esc(d.id)}" aria-pressed="${favs.has(d.id)}" aria-label="${esc(d.ko)} 찜하기">${star}</button></div>
 <div><h3><a class="hlink" href="${gmap(d)}" target="_blank" rel="noopener">${esc(d.ko)}</a></h3><div class="ja" lang="ja">${esc(d.ja)}</div>${OH.status(d.hours)?`<div class="opn ${opK(d)}" data-id="${esc(d.id)}" title="일본 시간 기준">${opH(d)}</div>`:""}</div>
 <p>${esc(d.desc)}</p>
 <div class="tag bd">${badges(d)}</div>
@@ -787,8 +788,9 @@ $("near").classList.toggle("on",!!N);$("nearOff").hidden=!N;$("favBd").textConte
 if(!L.length){const msg=T==="near"?(N?"이 위치에서 30km 안에 등록된 맛집이 없어요. 위의 구글 지도 링크로 주변을 찾아보세요.":"위의 ‘내 위치로 찾기’를 누르거나 가까운 역·명소를 골라 보세요."):T==="saved"?(favs.size?"이 날에 넣은 가게가 없어요. 카드 위의 날짜 칸에서 골라 넣어 보세요.":"아직 찜한 곳이 없어요. 카드의 별을 눌러 가고 싶은 곳을 모아 보세요."):"조건에 맞는 가게가 없어요. 테마 필터를 하나씩 풀어 보세요.";
 $("list").innerHTML=`<div class="empty">${msg}${B?`<br><button class="chip" id="reset">필터 초기화</button>`:""}</div>`;}
 else{if(B&&st.city!=="all"){const A=[];L.forEach(d=>{if(!A.includes(d.area))A.push(d.area)});L=L.map((d,i)=>[d,i]).sort((a,b)=>A.indexOf(a[0].area)-A.indexOf(b[0].area)||a[1]-b[1]).map(x=>x[0]);}
+if(B||(T==="saved"&&st.day<=0)){const R={open:0,soon:1,before:2};const rk=d=>R[opK(d)]??3;L=L.map((d,i)=>[d,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);}
 $("list").innerHTML=`<div class="dnav"><span class="pos" id="pos"></span><div class="btns"><button class="btn" id="prev" aria-label="이전 가게">‹</button><button class="btn" id="next" aria-label="다음 가게">›</button></div></div>
-<div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게 · 키보드는 ← →</p>`;
+<div class="rail" id="rail" tabindex="0" aria-label="맛집 목록, 옆으로 넘겨 보기">${L.map(card).join("")}</div><p class="swipe">옆으로 밀어서 다음 가게</p>`;
 const rail=$("rail");const step=()=>{const c=rail.firstElementChild;return c?c.getBoundingClientRect().width+24:1};
 const upd=()=>{const i=Math.min(L.length-1,Math.round(rail.scrollLeft/step()));const end=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-4;$("pos").innerHTML=`<b>${end?L.length:i+1}</b> / ${L.length}곳`;$("prev").disabled=rail.scrollLeft<4;$("next").disabled=end;};
 rail.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});
