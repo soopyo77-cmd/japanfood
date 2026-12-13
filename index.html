@@ -496,6 +496,13 @@ body .menu button+button{border-top:1px solid var(--line)}body .menu button:disa
 #boot .bt-ld{display:flex;flex-direction:column;align-items:center;gap:var(--sp1,12px);margin-top:20px;font-size:14px;font-weight:600;min-height:48px}
 #boot .bt-sp{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:btspin .8s linear infinite}
 @keyframes btspin{to{transform:rotate(360deg)}}
+/* 찜 하트: 박스 없이 하트만. 탭 영역(--bt-h)은 유지, 누르면 빨간 하트가 톡 커졌다 돌아옴(동작 줄이기와 무관하게 재생) */
+body:not(#_) .btn.hrt.ico,body:not(#_) .btn.hrt.ico[aria-pressed=true]{background:none;box-shadow:none;border:0;border-radius:50%;justify-content:center;color:color-mix(in srgb,var(--mute) 65%,var(--ink))}
+body:not(#_) .btn.hrt.ico[aria-pressed=true]{color:#f04452}
+:is(.btn.hrt.ico,.mcard .lh,.lst .lh):not([aria-pressed=true]){color:color-mix(in srgb,var(--mute) 65%,var(--ink))}
+:is(.btn.hrt.ico,.mcard .lh,.lst .lh).pop svg{animation:hpop .4s var(--ease)}
+@media(hover:hover){body:not(#_) .btn.hrt.ico:hover{background:none}}
+.btn.hrt.ico svg{width:22px;height:22px}
 </style>
 </head>
 <body>
