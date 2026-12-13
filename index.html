@@ -471,7 +471,6 @@ body .menu button+button{border-top:1px solid var(--line)}body .menu button:disa
 @media(min-width:481px){#plan .acts{max-width:480px}#plan .acts :is(a,button){flex:1 1 0;min-width:0;white-space:nowrap}}
 /* 주변 탭 이모지 흐름: 폰은 칸이 좁아(약 3개) 느리면 멈춘 것처럼 보여 속도를 2배로. OS '동작 줄이기'면 없애지 않고 느리게 */
 @media(max-width:600px){.mq{animation-duration:19s}}
-@media(prefers-reduced-motion:reduce){.mq{animation-duration:70s}}
 .card,.lst li{-webkit-touch-callout:none}
 /* 손잡이 끌기: 이웃 카드는 부드럽게 비켜 서고, 놓을 자리에 가는 선 표시 */
 .md{position:relative}.mdrag,.mdrag *{cursor:grabbing!important;user-select:none}
@@ -496,7 +495,6 @@ body .menu button+button{border-top:1px solid var(--line)}body .menu button:disa
 #boot .bt-ld{display:flex;flex-direction:column;align-items:center;gap:var(--sp1,12px);margin-top:20px;font-size:14px;font-weight:600;min-height:48px}
 #boot .bt-sp{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:btspin .8s linear infinite}
 @keyframes btspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-tile{animation:none}#boot .bt-sp{animation:none;border-color:var(--acc)}}
 </style>
 </head>
 <body>
@@ -581,7 +579,7 @@ const ld=document.getElementById("bootLd"),ldH=ld.innerHTML;
 const fail=()=>{ld.innerHTML='<span>불러오지 못했어요</span><button id="bootRetry" class="bt" type="button">다시 불러오기</button>';document.getElementById("bootRetry").onclick=load;};
 const load=()=>{ld.innerHTML=ldH;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
 fetch("data.json",{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!Array.isArray(d)||!d.length)throw 0;clearTimeout(t);window.__DATA=d;
-const s=document.createElement("script");s.textContent=document.getElementById("app").textContent;document.body.appendChild(s);b.classList.add("out");setTimeout(()=>b.remove(),matchMedia("(prefers-reduced-motion:reduce)").matches?0:200);}).catch(()=>{clearTimeout(t);fail()});};
+const s=document.createElement("script");s.textContent=document.getElementById("app").textContent;document.body.appendChild(s);b.classList.add("out");setTimeout(()=>b.remove(),200);}).catch(()=>{clearTimeout(t);fail()});};
 load();})();
 </script>
 <script id="app" type="text/plain">
