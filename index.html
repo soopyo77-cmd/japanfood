@@ -675,6 +675,15 @@ const mealSug=d=>{if(MEAL_CAT[d.cat])return MEAL_CAT[d.cat];const p=mealPos(d);r
 const hmS=m=>{m%=1440;return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`;};
 /* 고른 끼니가 영업시간 밖이면 안내 문구, 아니면 "" */
 const mealWarn=d=>{const v=mealOf(d);if(!MEAL_WIN[v])return "";const r=mealRanges(d.hours);if(!r||mealFit(r,v))return "";const L={m:"아침으로",l:"점심으로",d:"저녁으로",b:"술로"}[v],w1=MEAL_WIN[v][1],w0=MEAL_WIN[v][0];const op=r.map(x=>x[0]).filter(a=>a>=w1);if(op.length)return `${L} 정했는데 ${hmS(Math.min(...op))}에 열어요`;const cl=r.map(x=>x[1]).filter(b=>b<=w0);if(cl.length)return `${L} 정했는데 ${hmS(Math.max(...cl))}에 닫아요`;return `${L} 정했는데 그 시간엔 쉬어요`;};
+/* 날짜로 정해진 휴무: "12/29~1/3 휴무", "1/1·1/2 휴무", "연말연시 휴무"(12/29~1/3로 봄). 요일 휴무는 OH.parse가 처리 */
+const closedRanges=h=>{const rg=[];String(h||"").split("\n").forEach(raw=>{const m=raw.trim().match(/^(.*?)\s*(휴무|휴관)$/);if(!m)return;const b=m[1];if(/연말연시/.test(b))rg.push([1229,103]);
+ for(const x of b.matchAll(/(\d{1,2})\/(\d{1,2})(?:~(\d{1,2})\/(\d{1,2}))?/g)){const a=+x[1]*100+ +x[2];rg.push([a,x[3]?+x[3]*100+ +x[4]:a]);}});return rg;};
+const dateClosed=(h,md)=>closedRanges(h).some(([a,b])=>a<=b?md>=a&&md<=b:md>=a||md<=b);
+const closeWarn=d=>{const k=dayOf(d);if(k<1)return "";const w=wdOf(k);if(w<0)return "";const p=OH.parse(d.hours);
+ if(p&&p[w]&&p[w].length===0)return `${k}일차(${DNK[w]})는 쉬는 날이에요`;
+ const t=new Date(Date.parse(PL.s+"T00:00:00Z")+(k-1)*864e5),m=t.getUTCMonth()+1,dd=t.getUTCDate();
+ return dateClosed(d.hours,m*100+dd)?`${k}일차(${m}/${dd})는 휴무 기간이에요`:"";};
+const rowWarn=d=>[closeWarn(d),mealWarn(d)].filter(Boolean).join(" · ");
 const mealBadges=d=>{const p=mealPos(d);return p&&p.length?`<div class="mpos"><span class="mpl">가능한 끼니</span>${p.map(v=>`<span class="mb">${mealLbl(v)}</span>`).join("")}</div>`:"";};
 const mealOk=v=>v==="x"||MEAL.some(x=>x[0]===v);
 const mealOf=d=>{const v=PL.m&&PL.m[d.id];return mealOk(v)?v:mealSug(d);};
@@ -759,7 +768,7 @@ ${cardMid(d)}
 let SVO=null;
 const svBody=d=>`<div class="mrow"><select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차${wdOf(i+1)>=0?" · "+DNK[wdOf(i+1)]:""}</option>`).join("")}</select>${dayOf(d)?tripWarn(d,dayOf(d)):""}</div>${mealBadges(d)}${cardMid(d)}`;
 const svLi=(d,i,L)=>{const o=SVO===d.id;
- return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}><div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small>${esc(d.area)}</small><small class="mw" data-mw="${esc(d.id)}">${esc(mealWarn(d))}</small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div><div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
+ return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}><div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small>${esc(d.area)}</small><small class="mw" data-mw="${esc(d.id)}">${esc(rowWarn(d))}</small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div><div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
 const svH=L=>`<ul class="sv">${L.map((d,i)=>svLi(d,i,L)).join("")}</ul>`;
 const svClose=()=>{const li=document.querySelector("#list .sv>li.op");SVO=null;if(!li)return;li.classList.remove("op");const b=li.querySelector(".svb");b.hidden=true;b.innerHTML="";li.querySelector(".svt").setAttribute("aria-expanded","false");};
 $("list").addEventListener("click",e=>{const t=e.target.closest("[data-sv]");if(!t)return;const li=t.closest("li"),id=li.dataset.rid,was=SVO===id;svClose();if(was)return;
@@ -940,7 +949,7 @@ $("favT").textContent=`찜한 곳만 (${favs.size})`;$("favT").setAttribute("ari
 document.addEventListener("change",e=>{const sel=e.target.closest("select[data-meal]");if(!sel)return;
  const d=byId.get(sel.dataset.meal),v=sel.value;if(!d||!mealOk(v))return;
  if(!PL.m||typeof PL.m!=="object")PL.m={};PL.m[d.id]=v;savePL();
- document.querySelectorAll(`[data-mlbl="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");});document.querySelectorAll(`select[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.value=v;});document.querySelectorAll(`[data-mw="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealWarn(d);});});
+ document.querySelectorAll(`[data-mlbl="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");});document.querySelectorAll(`select[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.value=v;});document.querySelectorAll(`[data-mw="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=rowWarn(d);});});
 /* 폰 카드 크기 통일: 상위 20% 높이를 기준으로, 더 큰 카드는 글자·간격을 최대 3단계(94/88/82%) 줄여 맞추고, 모두 같은 높이로 맞춤. 내용은 자르지 않음 */
 const fitCards=()=>{const r=$("rail");if(!r||!matchMedia("(max-width:480px)").matches)return;const cs=[...r.querySelectorAll(":scope>.card")];if(cs.length<2)return;
  cs.forEach(c=>{c.style.minHeight="";c.removeAttribute("data-f");});
