@@ -356,6 +356,8 @@ input,select{min-height:40px;padding:7px 11px}
 /* 번호 박스(공통): 칩과 같은 토큰 — 중립 배경(--alt)+본문 글자(--ink), 둥글기 --bt-r, 글꼴 버튼과 같은 14px/600. 선택(끌리는 줄)은 강조색 2상태. 글자는 정가운데 */
 .rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .top .tag span.rk{height:24px;min-width:24px;padding:0 6px;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 패딩 보정 없이 가운데 정렬(Pretendard 실측: 숫자 잉크가 위·아래 0.5px 이내) */
+@keyframes swL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}@keyframes swR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}@keyframes swB{0%,100%{transform:none}40%{transform:translateX(var(--bx,-14px))}}
+#list.sw-l{animation:swL .22s var(--ease)}#list.sw-r{animation:swR .22s var(--ease)}#list.sw-bl{--bx:-14px;animation:swB .28s var(--ease)}#list.sw-br{--bx:14px;animation:swB .28s var(--ease)}
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -781,6 +783,7 @@ const byCode=new Map(D.map(d=>[code(d),d]));
 const shareBase=()=>/(vercel\.app|github\.io)$/.test(location.hostname)?location.origin+location.pathname:"https://soopyo77-cmd.github.io/japanfood/";
 const shareUrl=()=>{const F=D.filter(d=>favs.has(d.id)),out=[];for(let k=1;k<=PL.n;k++)ordered(k,F.filter(d=>inDay(d,k))).forEach(d=>out.push([d,k]));F.filter(d=>!dayOf(d)).forEach(d=>out.push([d,0]));const seen=new Set();return shareBase()+"#s="+PL.n+"."+out.map(([d,k])=>{const first=!seen.has(d.id);seen.add(d.id);const m=first?mealOf(d):"";return code(d)+(m&&m!==mealSug(d)?"-"+k+"-"+m:k?"-"+k:"");}).join(".")+(PL.s&&PL.e?"&t="+PL.s.replace(/-/g,"")+"-"+PL.e.replace(/-/g,""):"");};
 const readShare=h=>{let t=null;const ti=h.indexOf("&t=");if(ti>=0){const m=h.slice(ti+3).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})$/);if(m)t=[`${m[1]}-${m[2]}-${m[3]}`,`${m[4]}-${m[5]}-${m[6]}`];h=h.slice(0,ti);}const parts=h.slice(2).split(".");const n=parseInt(parts.shift())||2;const items=parts.map(p=>{const[c,dy,ml]=p.split("-");const d=byCode.get(c);return d?{d,day:+dy||0,m:mealOk(ml)?ml:""}:null}).filter(Boolean);return items.length?{n,items,t}:null;};
+const SWH={on:!ls.get("jf-swh",0)&&matchMedia("(pointer:coarse)").matches};
 const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved"){return;}
  let h="";const S=st.share;
  if(S)h+=`<div class="shr"><b>공유받은 찜 ${new Set(S.items.map(x=>x.d.id)).size}곳이 있어요</b><button class="chip" id="shrAdd">내 찜에 추가</button><button class="chip" id="shrNo">닫기</button></div>`;
@@ -791,6 +794,7 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">미배정<small>${cnt(0)}</small></button></div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>inDay(d,st.day))):[];
   h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영 안 돼요. 구글 지도로 확인하세요.</p>`:""}`;
+  if(SWH.on&&F.length&&PL.n>0){SWH.on=false;ls.set("jf-swh",1);h+=`<p class="rzh swh">옆으로 밀어 일차 이동</p>`;}
   h+=`<p class="rzh">누르면 펼쳐져요.${dl.length>1?" ≡를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 11곳까지만 열려요.`:""}</p>`;}
  el.innerHTML=h;const pe=$("planEnd");if(pe)pe.innerHTML="";};
 const dayAddFn=()=>{PL.n++;savePL();st.day=PL.n;render();toast(`${PL.n}일차를 만들었어요`);return;};
@@ -1100,6 +1104,15 @@ document.body.dataset.tab=t;document.querySelectorAll(".tb").forEach(b=>b.setAtt
 let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800);};
 const copy=txt=>{const fb=()=>{const a=document.createElement("textarea");a.value=txt;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"복사했어요: "+txt:"복사가 안 돼요. 이름을 길게 눌러 복사하세요");};
 try{navigator.clipboard.writeText(txt).then(()=>toast("복사했어요: "+txt),fb)}catch(e){fb()}};
+{/* 찜 탭: 목록을 옆으로 밀면 일차 이동(터치만). 손잡이·화면 가장자리·가로 스크롤 영역은 제외 */
+const SWE=24,SWX=60;let sw=null;
+const swKeys=()=>{const a=[0];for(let k=1;k<=PL.n;k++)a.push(k);a.push(-1);return a;};
+const swAnim=c=>{const l=$("list");l.classList.remove("sw-l","sw-r","sw-bl","sw-br");void l.offsetWidth;l.classList.add(c);};
+const swHs=e=>{for(let n=e.target;n&&n!==document.body;n=n.parentElement){if(n.classList&&n.classList.contains("dh"))return true;const o=getComputedStyle(n).overflowX;if((o==="auto"||o==="scroll")&&n.scrollWidth>n.clientWidth+1)return true;}return false;};
+document.addEventListener("touchstart",e=>{sw=null;if(document.body.dataset.tab!=="saved"||e.touches.length!==1||MD)return;const t=e.touches[0];if(t.clientX<SWE||t.clientX>innerWidth-SWE)return;if(!e.target.closest("#plan,#list,#planEnd")||swHs(e))return;sw={x:t.clientX,y:t.clientY};},{passive:true});
+document.addEventListener("touchcancel",()=>{sw=null;},{passive:true});
+document.addEventListener("touchend",e=>{const s0=sw;sw=null;if(!s0||MD||e.touches.length||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(Math.abs(dx)<SWX||Math.abs(dx)<=Math.abs(dy)*1.2)return;const ks=swKeys(),i=ks.indexOf(st.day),j=i+(dx<0?1:-1);if(i<0)return;if(j<0||j>=ks.length){swAnim(dx<0?"sw-bl":"sw-br");return;}st.day=ks[j];render();swAnim(dx<0?"sw-l":"sw-r");const pc=document.querySelector("#plan .prow [aria-pressed=true]");if(pc)pc.scrollIntoView({inline:"center",block:"nearest"});},{passive:true});
+}
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;const c=b.dataset.pc;if(c==="all"){st.city="all";st.area="";ls.set("jf-city","all");ls.set("jf-ct",Date.now());fromHash();}else location.hash=c;window.scrollTo({top:0,behavior:"smooth"});});
 $("noren").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const c=b.dataset.c;if(c==="all"){st.city="all";st.area="";ls.set("jf-city","all");ls.set("jf-ct",Date.now());if(location.hash!=="#browse")location.hash="browse";else fromHash();}else if(location.hash!=="#"+c)location.hash=c;else fromHash();});
 $("areas").addEventListener("change",e=>{if(e.target.id!=="areaSel")return;st.area=e.target.value;ls.set("jf-area",st.area);ls.set("jf-ct",Date.now());render();fCount();});
