@@ -363,6 +363,7 @@ input,select{min-height:40px;padding:7px 11px}
 .top .tag span.rk{height:24px;min-width:24px;padding:0 6px;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 패딩 보정 없이 가운데 정렬(Pretendard 실측: 숫자 잉크가 위·아래 0.5px 이내) */
 /* 찜 일차 스와이프: 손가락을 따라 #list만 translate3d(GPU). 이웃 일차는 #list 안 absolute 패널(함께 움직임). 움직이는 동안만 will-change */
 body[data-tab=saved] :is(#list,#planEnd,#plan>:not(.prow)){touch-action:pan-y pinch-zoom}
+#plan{position:relative}.pvar{display:flow-root} /* 일차별 안내 줄 높이를 고정해 일차 넘길 때 목록이 튀지 않게 */
 #list.swg{position:relative;will-change:transform}.swc{overflow-x:clip}
 #list>.swp{position:absolute;top:0;width:100%;pointer-events:none}
 #list>.swp .sv>li{content-visibility:auto;contain-intrinsic-size:auto 68px} /* 화면 밖 줄은 그리기·배치를 건너뜀: 이웃 패널을 싸게 만듦 */
@@ -792,6 +793,11 @@ const shareBase=()=>/(vercel\.app|github\.io)$/.test(location.hostname)?location
 const shareUrl=()=>{const F=D.filter(d=>favs.has(d.id)),out=[];for(let k=1;k<=PL.n;k++)ordered(k,F.filter(d=>inDay(d,k))).forEach(d=>out.push([d,k]));F.filter(d=>!dayOf(d)).forEach(d=>out.push([d,0]));const seen=new Set();return shareBase()+"#s="+PL.n+"."+out.map(([d,k])=>{const first=!seen.has(d.id);seen.add(d.id);const m=first?mealOf(d):"";return code(d)+(m&&m!==mealSug(d)?"-"+k+"-"+m:k?"-"+k:"");}).join(".")+(PL.s&&PL.e?"&t="+PL.s.replace(/-/g,"")+"-"+PL.e.replace(/-/g,""):"");};
 const readShare=h=>{let t=null;const ti=h.indexOf("&t=");if(ti>=0){const m=h.slice(ti+3).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})$/);if(m)t=[`${m[1]}-${m[2]}-${m[3]}`,`${m[4]}-${m[5]}-${m[6]}`];h=h.slice(0,ti);}const parts=h.slice(2).split(".");const n=parseInt(parts.shift())||2;const items=parts.map(p=>{const[c,dy,ml]=p.split("-");const d=byCode.get(c);return d?{d,day:+dy||0,m:mealOk(ml)?ml:""}:null}).filter(Boolean);return items.length?{n,items,t}:null;};
 const SWH={on:!ls.get("jf-swh",0)&&matchMedia("(pointer:coarse)").matches};
+/* 일차마다 달라지는 안내 줄(동선 경고·공휴일·도움말)을 한 덩어리로. 일차를 넘길 때 목록이 위아래로 튀지 않도록 가장 큰 일차 높이로 맞춰 둠(renderPlan이 재서 min-height로 고정) */
+const pvarH=(F,day,live)=>{const dl=day>0?ordered(day,F.filter(d=>inDay(d,day))):[];let h=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${day}일차 동선이 멀어요</span></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영 안 돼요. 구글 지도로 확인하세요.</p>`:""}`;
+ if(SWH.on&&PL.n>0){if(live){SWH.on=false;ls.set("jf-swh",1);}h+=`<p class="rzh swh">옆으로 밀어 일차 이동</p>`;}
+ return h+`<p class="rzh">누르면 펼쳐져요.${dl.length>1?" ≡를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 11곳까지만 열려요.`:""}</p>`;};
+const pvarFix=(el,F)=>{const pv=el.querySelector(".pvar");if(!pv)return;const m=document.createElement("div");m.className="pvar";m.setAttribute("aria-hidden","true");m.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:0;right:0";el.appendChild(m);let mx=0;try{[0,...Array.from({length:PL.n},(_,i)=>i+1),-1].forEach(k=>{m.innerHTML=pvarH(F,k,false);mx=Math.max(mx,m.offsetHeight);});}finally{m.remove();}pv.style.minHeight=mx+"px";};
 const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved"){return;}
  let h="";const S=st.share;
  if(S)h+=`<div class="shr"><b>공유받은 찜 ${new Set(S.items.map(x=>x.d.id)).size}곳이 있어요</b><button class="chip" id="shrAdd">내 찜에 추가</button><button class="chip" id="shrNo">닫기</button></div>`;
@@ -800,11 +806,8 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   h+=`<div class="prow"><button class="chip" data-day="0" aria-pressed="${st.day===0}">전체<small>${F.length}</small></button>`;
   for(let k=1;k<=PL.n;k++)h+=`<button class="chip" data-day="${k}" aria-pressed="${st.day===k}">${k}일차${wdOf(k)>=0?" · "+DNK[wdOf(k)]:""}<small>${cnt(k)}</small></button>`;
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">미배정<small>${cnt(0)}</small></button></div>`;
-  const dl=st.day>0?ordered(st.day,F.filter(d=>inDay(d,st.day))):[];
-  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영 안 돼요. 구글 지도로 확인하세요.</p>`:""}`;
-  if(SWH.on&&F.length&&PL.n>0){SWH.on=false;ls.set("jf-swh",1);h+=`<p class="rzh swh">옆으로 밀어 일차 이동</p>`;}
-  h+=`<p class="rzh">누르면 펼쳐져요.${dl.length>1?" ≡를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 11곳까지만 열려요.`:""}</p>`;}
- el.innerHTML=h;const pe=$("planEnd");if(pe)pe.innerHTML="";};
+  h+=`<div class="pvar">${pvarH(F,st.day,true)}</div>`;}
+ el.innerHTML=h;pvarFix(el,F);const pe=$("planEnd");if(pe)pe.innerHTML="";};
 const dayAddFn=()=>{PL.n++;savePL();st.day=PL.n;render();toast(`${PL.n}일차를 만들었어요`);return;};
 const dayDelFn=()=>{const k=PL.n;Object.keys(PL.a).forEach(id=>{const r=rawDays(id);if(r.includes(k))setDays(id,r.filter(x=>x!==k));});if(PL.o)delete PL.o[k];PL.n--;savePL();if(st.day>PL.n)st.day=0;render();toast(`${k}일차를 뺐어요. 가게는 미배정이에요`);};
 const shareNow=async()=>{const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
