@@ -425,6 +425,8 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 .sv .tn small{font-size:12px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv .tn small.myd{white-space:normal;overflow:visible}
 .sv .tn small:empty,.mrow .myd:empty{display:none}
+.sv .tn small.mw{color:#e8590c;font-weight:600;white-space:normal;overflow:visible}
+.mpos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2);margin:8px 0 4px}.mpos .mpl{font-size:12.5px;font-weight:600;color:var(--mute)}.mpos .mb{font-size:14px;font-weight:600;line-height:1;padding:6px 10px;border-radius:12px;background:var(--alt);color:var(--ink)}
 .sv .meal{flex:none}
 .sv .svb{padding:2px 8px 12px;border-radius:0;box-shadow:none;background:none;scroll-snap-align:none}
 .sv .svb[hidden]{display:none}
@@ -651,9 +653,19 @@ const gmap=d=>"https://www.google.com/maps/search/?api=1&query="+encodeURICompon
 let PL=ls.get("jf-plan",null);if(!PL||typeof PL.n!=="number")PL={n:2,a:{}};
 const savePL=()=>ls.set("jf-plan",PL);
 /* 끼니(점심·카페·저녁·술): PL.m[id]=l|c|d|b|x(없음). 직접 안 정하면 가게 종류로 추천. 공유 링크에도 실림 */
-const MEAL=[["l","점심"],["c","카페·디저트"],["d","저녁"],["b","술"]];
-const MEAL_CAT={"라멘·면":"l","스시·해산물":"l","오코노미야키·길거리":"l","향토 요리":"l","고기·튀김":"d","디저트·카페":"c","전골·이자카야":"b"};
-const mealSug=d=>MEAL_CAT[d.cat]||"";
+const MEAL=[["m","아침"],["l","점심"],["c","카페·디저트"],["d","저녁"],["b","밤·술"]];
+/* 영업시간 → 가능한 끼니(아침 6~10:30·점심 11~14:30·저녁 17~21:30·밤 22:30~02:00). 시간대와 30분 이상 겹치면 가능. 요일별 예외는 무시하고 영업하는 모든 요일을 합침. 못 읽으면 null(추천 안 함) */
+const MEAL_WIN={m:[360,630],l:[660,870],d:[1020,1290],b:[1350,1560]};
+const mealRanges=h=>{const w=OH.parse(h);if(!w)return null;const r=[];w.forEach(x=>{if(x)x.forEach(q=>r.push(q));});return r.length?r:null;};
+const mealFit=(r,v)=>{const[w0,w1]=MEAL_WIN[v];return r.some(([a,b])=>Math.min(b,w1)-Math.max(a,w0)>=30);};
+const mealPos=d=>{if(d._mp!==undefined)return d._mp;const r=mealRanges(d.hours);return d._mp=r?["m","l","d","b"].filter(v=>mealFit(r,v)):null;};
+/* 카페·디저트는 가게 종류로, 나머지는 영업시간으로 추천(점심이 가능하면 점심, 아니면 하루 순서상 첫 끼니) */
+const MEAL_CAT={"디저트·카페":"c"};
+const mealSug=d=>{if(MEAL_CAT[d.cat])return MEAL_CAT[d.cat];const p=mealPos(d);return p&&p.length?(p.includes("l")?"l":p[0]):"";};
+const hmS=m=>{m%=1440;return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`;};
+/* 고른 끼니가 영업시간 밖이면 안내 문구, 아니면 "" */
+const mealWarn=d=>{const v=mealOf(d);if(!MEAL_WIN[v])return "";const r=mealRanges(d.hours);if(!r||mealFit(r,v))return "";const L={m:"아침으로",l:"점심으로",d:"저녁으로",b:"술로"}[v],w1=MEAL_WIN[v][1],w0=MEAL_WIN[v][0];const op=r.map(x=>x[0]).filter(a=>a>=w1);if(op.length)return `${L} 정했는데 ${hmS(Math.min(...op))}에 열어요`;const cl=r.map(x=>x[1]).filter(b=>b<=w0);if(cl.length)return `${L} 정했는데 ${hmS(Math.max(...cl))}에 닫아요`;return `${L} 정했는데 그 시간엔 쉬어요`;};
+const mealBadges=d=>{const p=mealPos(d);return p&&p.length?`<div class="mpos"><span class="mpl">가능한 끼니</span>${p.map(v=>`<span class="mb">${mealLbl(v)}</span>`).join("")}</div>`:"";};
 const mealOk=v=>v==="x"||MEAL.some(x=>x[0]===v);
 const mealOf=d=>{const v=PL.m&&PL.m[d.id];return mealOk(v)?v:mealSug(d);};
 const mealLbl=v=>{const L=MEAL.find(x=>x[0]===v);return L?L[1]:v==="x"?"끼니 없음":"끼니 정하기";};
@@ -744,10 +756,10 @@ ${cardMid(d)}
 </article>`;
 /* 찜 탭: 한 줄 목록. 줄을 누르면 카드에 있던 내용이 전부 펼쳐짐(한 번에 하나). 일차 보기에선 줄 위에 앞 가게와의 이동 칩 */
 let SVO=null;
-const svBody=d=>`<div class="mrow"><select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차${wdOf(i+1)>=0?" · "+DNK[wdOf(i+1)]:""}</option>`).join("")}</select>${dayOf(d)?tripWarn(d,dayOf(d)):""}</div>${cardMid(d)}`;
+const svBody=d=>`<div class="mrow"><select class="daysel" data-day-of="${esc(d.id)}" aria-label="${esc(d.ko)} 일정"><option value="0">날짜 미정</option>${Array.from({length:PL.n},(_,i)=>`<option value="${i+1}"${dayOf(d)===i+1?" selected":""}>${i+1}일차${wdOf(i+1)>=0?" · "+DNK[wdOf(i+1)]:""}</option>`).join("")}</select>${dayOf(d)?tripWarn(d,dayOf(d)):""}</div>${mealBadges(d)}${cardMid(d)}`;
 const svLi=(d,i,L)=>{const a=st.day>0&&i?L[i-1]:null,o=SVO===d.id;let tc="";
  if(a){if(a.lat!=null&&d.lat!=null){const k=km(a.lat,a.lng,d.lat,d.lng);tc=`<div class="tc${k>FAR_KM?" far":""}"><i></i><span class="mv">${mvText(k)}${k>FAR_KM?" · 동선이 멀어요":""}</span></div>`;}else tc=`<div class="tc"><i></i></div>`;}
- return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}>${tc}<div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small>${esc(d.area)}</small><small class="myd" data-id="${esc(d.id)}"></small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div><div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
+ return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}>${tc}<div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small>${esc(d.area)}</small><small class="myd" data-id="${esc(d.id)}"></small><small class="mw" data-mw="${esc(d.id)}">${esc(mealWarn(d))}</small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div><div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
 const svH=L=>`<ul class="sv">${L.map((d,i)=>svLi(d,i,L)).join("")}</ul>`;
 const svClose=()=>{const li=document.querySelector("#list .sv>li.op");SVO=null;if(!li)return;li.classList.remove("op");const b=li.querySelector(".svb");b.hidden=true;b.innerHTML="";li.querySelector(".svt").setAttribute("aria-expanded","false");};
 $("list").addEventListener("click",e=>{const t=e.target.closest("[data-sv]");if(!t)return;const li=t.closest("li"),id=li.dataset.rid,was=SVO===id;svClose();if(was)return;
@@ -889,9 +901,9 @@ $("vtog").querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",
 $("favT").textContent=`찜한 곳만 (${favs.size})`;$("favT").setAttribute("aria-pressed",st.fav);fCount();updMy();};
 /* 끼니 칩: 누를 때마다 점심→카페·디저트→저녁→술→없음. 다시 그리지 않고 같은 가게의 칩만 바꿈(0.25초 연타 방지) */
 let mealT=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-meal]");if(!b)return;const now=Date.now();if(now-mealT<250)return;mealT=now;
- const d=byId.get(b.dataset.meal);if(!d)return;const o=["l","c","d","b","x"],i=o.indexOf(mealOf(d)),v=o[(i+1)%o.length];
+ const d=byId.get(b.dataset.meal);if(!d)return;const o=["m","l","c","d","b","x"],cur=mealOf(d),v=cur?o[(o.indexOf(cur)+1)%o.length]:"l";
  if(!PL.m||typeof PL.m!=="object")PL.m={};PL.m[d.id]=v;savePL();
- document.querySelectorAll(`[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");x.setAttribute("aria-label",`${d.ko} 끼니: ${mealLbl(v)} (누르면 바뀜)`);});});
+ document.querySelectorAll(`[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");x.setAttribute("aria-label",`${d.ko} 끼니: ${mealLbl(v)} (누르면 바뀜)`);});document.querySelectorAll(`[data-mw="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealWarn(d);});});
 /* 폰 카드 크기 통일: 상위 20% 높이를 기준으로, 더 큰 카드는 글자·간격을 최대 3단계(94/88/82%) 줄여 맞추고, 모두 같은 높이로 맞춤. 내용은 자르지 않음 */
 const fitCards=()=>{const r=$("rail");if(!r||!matchMedia("(max-width:480px)").matches)return;const cs=[...r.querySelectorAll(":scope>.card")];if(cs.length<2)return;
  cs.forEach(c=>{c.style.minHeight="";c.removeAttribute("data-f");});
