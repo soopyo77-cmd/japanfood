@@ -473,6 +473,7 @@ body[data-tab=saved] #vtog{display:none}
 .mdays::-webkit-scrollbar{display:none}.mdays>.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
 .mctl{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--sp2)}
 .mctl>*{width:auto;margin:0}.mctl:has(#mOpen[hidden]){justify-content:flex-end}.mapw+.mctl{margin-top:var(--sp2)}
+#planEnd{display:none}body[data-tab=saved] #planEnd{display:block}#planEnd:empty{display:none!important}#planEnd .bt{width:100%;max-width:480px;margin:var(--sp1) 0}
 </style>
 </head>
 <body>
@@ -524,6 +525,7 @@ body[data-tab=saved] #vtog{display:none}
   <div class="meta"><span id="count"></span><div class="vseg" id="vtog" role="group" aria-label="보기 방식"><button type="button" data-v="card">크게</button><button type="button" data-v="list">목록</button></div></div>
   <div id="plan"></div>
   <div id="list" aria-live="polite"></div>
+  <div id="planEnd"></div>
   <section id="talk" aria-label="식당 일본어">
     <h2 class="sec-h">식당에서 쓰는 일본어</h2>
     <p class="sec-p">문장을 누르면 글씨가 크게 떠요. 화면을 직원에게 보여 주세요.</p>
@@ -727,16 +729,17 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   for(let k=1;k<=PL.n;k++)h+=`<button class="chip" data-day="${k}" aria-pressed="${st.day===k}">${k}일차${wdOf(k)>=0?" · "+DNK[wdOf(k)]:""}<small>${cnt(k)}</small></button>`;
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip bt-dg" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
-  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}<div class="acts">${dl.length?`<button id="gomap" type="button">🗺 동선 지도</button>`:""}<button id="shrMk" type="button">🔗 공유</button></div>${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
+  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${dl.length?`<div class="acts"><button id="gomap" type="button">🗺 동선 지도</button></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
   h+=`<p class="rzh">가게를 누르면 자세히 펼쳐져요.${dl.length>1?" 오른쪽 ≡ 손잡이를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
- el.innerHTML=h;};
+ el.innerHTML=h;const pe=$("planEnd");if(pe)pe.innerHTML=F.length?`<button type="button" class="bt" id="shrMk">🔗 공유</button>`:"";};
+const shareNow=async()=>{const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}};
+$("planEnd").addEventListener("click",e=>{if(e.target.closest("#shrMk"))shareNow();});
 $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.day!=null){st.day=+b.dataset.day;render();return;}
  if(b.id==="dayAdd"){PL.n++;savePL();st.day=PL.n;render();toast(`${PL.n}일차를 만들었어요`);return;}
  if(b.id==="dayDel"){const k=PL.n;Object.keys(PL.a).forEach(id=>{if(PL.a[id]===k)delete PL.a[id]});if(PL.o)delete PL.o[k];PL.n--;savePL();if(st.day>PL.n)st.day=0;render();toast(`${k}일차를 뺐어요. 그날 가게는 날짜 미정으로 옮겼어요`);return;}
  if(b.id==="gomap"){MT.sel=st.day>=1?st.day:"fav";location.hash="#map";return;}
- if(b.id==="shrMk"){const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
-  try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}return;}
  if(b.id==="shrAdd"){const S=st.share;if(!PL.s){if(!(S.t&&!setTrip(S.t[0],S.t[1]))&&S.n>PL.n)PL.n=S.n;renderTrip();}const F0=D.filter(d=>favs.has(d.id)),base={},fresh={};S.items.forEach(({day})=>{if(day>=1&&day<=PL.n&&!base[day])base[day]=ordered(day,F0.filter(d=>dayOf(d)===day)).map(d=>d.id);});
   S.items.forEach(({d,day,m})=>{favs.add(d.id);if(m&&!(PL.m&&PL.m[d.id])){(PL.m||(PL.m={}))[d.id]=m;}if(day&&!dayOf(d)){PL.a[d.id]=day;if(base[day])(fresh[day]||(fresh[day]=[])).push(d.id);}});
   Object.keys(base).forEach(k=>{PL.o[k]=base[k].concat(fresh[k]||[]);});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
