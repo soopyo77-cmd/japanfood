@@ -468,12 +468,11 @@ body[data-tab=saved] #vtog{display:none}
 /* 옮기는 카드 경계선: 크기가 변하지 않게 box-shadow 링(2px 강조색) + 부드러운 그림자. 손잡이 끌기(.md) */
 .md>.dg{box-shadow:0 0 0 2px var(--acc),var(--sh2)}
 .lst.md>li.dg{border-radius:14px;background:var(--card)}
-/* 지도 탭 컨트롤: 칩은 한 줄 가로 스크롤, 아래 두 버튼은 같은 폭으로 가득 채운다 */
+/* 지도 탭 컨트롤: 칩은 한 줄 가로 스크롤, 아래 두 버튼은 지도 아래에서 원래 크기로 양끝 정렬 */
 .mdays{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;gap:var(--sp2)}
 .mdays::-webkit-scrollbar{display:none}.mdays>.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
-.mctl{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2)}
-.mctl>*{width:100%;min-width:0;margin:0;text-align:center;text-align-last:center}
-.mctl:has(#mOpen[hidden]){grid-template-columns:1fr}.mapw+.mctl{margin-top:var(--sp2)}
+.mctl{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--sp2)}
+.mctl>*{width:auto;margin:0}.mctl:has(#mOpen[hidden]){justify-content:flex-end}.mapw+.mctl{margin-top:var(--sp2)}
 </style>
 </head>
 <body>
