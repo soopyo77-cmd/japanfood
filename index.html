@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Jua&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
 <style>
+button,a,li,summary,label,[role=button]{-webkit-tap-highlight-color:transparent}
 /* VOICE everyday travel tool, bright and tidy, matching the person's own trip planner (토코토코)
    IDEA a pocket food guide from the same family as their planner: logo tile, soft white cards on light grey
    PICTURE the swipeable restaurant cards themselves, opening right under the city tabs
@@ -62,7 +63,7 @@ h1.logo .tile{animation:tilepop .7s var(--ease) both}
 .noren::-webkit-scrollbar{display:none}
 .nb{flex:none;appearance:none;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s,transform .15s var(--ease)}
 .nb .n{font-size:13px;font-weight:500;color:var(--mute)}
-.nb:hover{box-shadow:var(--sh2)}
+@media(hover:hover){.nb:hover{box-shadow:var(--sh2)}}
 .nb[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
 .nb[aria-pressed=true] .n{color:rgb(255 255 255/.85)}
 .below{padding-top:10px}
@@ -143,9 +144,9 @@ input:focus,select:focus{outline:none;border-color:var(--acc);background:var(--b
 .trip{margin-top:10px;font-size:13px}body:not([data-tab=near]) .trip{display:none}.trip .tf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.trip input[type=date]{font:inherit;font-size:14px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.trip .tr{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%}.trip .tr label{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.trip .tr .dw{position:relative;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.trip .tr .dv{font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:-.2px;pointer-events:none}.trip .tr .dw input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}.trip .tr .chip{flex:none}body:not(#_) .trip .tr .chip{padding:0 8px}.trip .tr{gap:4px}.trip .er{color:#f04452;flex-basis:100%}.trip .tx{color:var(--mute)}.cw{font-size:11.5px;font-weight:600;color:#f04452;background:color-mix(in srgb,#f04452 10%,var(--card));padding:2px 8px;border-radius:8px}.cw.q{color:var(--mute);background:var(--alt)}.hol{margin:6px 2px 0;font-size:12px;color:var(--mute)}
 .foot .btns{flex:1}.foot .btns .btn:not(.hrt){flex:1 1 0;justify-content:center;min-width:0}
 .btn{appearance:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--alt);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;transition:background .2s var(--ease),transform .15s var(--ease)}
-.btn:hover{background:color-mix(in srgb,var(--ink) 9%,var(--alt))}
+@media(hover:hover){.btn:hover{background:color-mix(in srgb,var(--ink) 9%,var(--alt))}}
 .btn.map{background:var(--acc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
-.btn.map:hover{background:color-mix(in srgb,#000 10%,var(--acc))}
+@media(hover:hover){.btn.map:hover{background:color-mix(in srgb,#000 10%,var(--acc))}}
 .dnav .btn{background:var(--card);box-shadow:none;border:1px solid var(--line);width:40px;min-height:28px;height:28px;padding:0;border-radius:8px;font-size:17px;font-weight:400;line-height:1;display:inline-grid;place-items:center}
 .dnav .btns{display:flex;gap:6px}@media(max-width:700px){#list>.dnav .btns{display:none}}
 .btn:disabled{opacity:.4;cursor:default}
@@ -211,7 +212,7 @@ body[data-near="1"] .near:not(.open){padding:8px;margin:4px 0}body[data-near="1"
 body[data-tab=near][data-near="1"] header .hd p{display:none}
 body[data-tab=near]:not([data-near="1"]) :is(.meta,#list){display:none}
 .lst li{display:flex;align-items:center}.lst li>button[data-go]{flex:1;min-width:0}
-.lst li>button[data-go]{padding-right:4px}.lst .lh:hover{background:none}.lst .lh{flex:none;width:34px;height:44px;display:grid;place-items:center;padding:0;color:var(--mute);border-radius:12px}.lst .lh svg{width:19px;height:19px;transition:transform .25s var(--ease)}
+.lst li>button[data-go]{padding-right:4px}@media(hover:hover){.lst .lh:hover{background:none}}.lst .lh{flex:none;width:34px;height:44px;display:grid;place-items:center;padding:0;color:var(--mute);border-radius:12px}.lst .lh svg{width:19px;height:19px;transition:transform .25s var(--ease)}
 .lst .lh[aria-pressed=true]{color:#f04452}.lst .lh[aria-pressed=true] path{fill:currentColor}.lst .lh.pop svg{animation:hpop .4s var(--ease)}
 body[data-pick="1"] :is(.citybar,#tools,#vtog){display:none}
 .cpick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
@@ -222,7 +223,7 @@ body[data-pick="1"] :is(.citybar,#tools,#vtog){display:none}
 main{padding-bottom:40px}
 footer{padding-top:8px;padding-bottom:36px;color:var(--mute);font-size:13px;line-height:1.6}
 footer .wrap{border-top:1px solid var(--line);padding-top:18px}
-footer p{margin:0 0 6px;max-width:72ch}
+footer p{margin:0 0 6px;max-width:72ch}footer .wrap>p:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.lbl{width:100%}.stat{gap:8px 20px}}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px)}
@@ -239,7 +240,7 @@ body:not([data-tab=near]) header .hd p{display:none}
 .lst{list-style:none;margin:12px 0 12px;padding:6px;background:var(--card);border-radius:20px;box-shadow:var(--sh1)}
 .lst li+li{border-top:1px solid var(--line)}
 .lst button{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer;border-radius:12px}
-.lst button:hover{background:var(--alt)}
+@media(hover:hover){.lst button:hover{background:var(--alt)}}
 .fic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--alt);display:grid;place-items:center}
 .fic img{width:30px;height:30px}.fic.sm{width:40px;height:40px;border-radius:12px;grid-row:1/3}.fic.sm img{width:27px;height:27px}
 .nmr{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.nmr>div{min-width:0}
@@ -272,7 +273,7 @@ body:not([data-tab=near]) header .hd p{display:none}
 #phr .swipe{margin-bottom:14px}
 .pgrp h3{font-size:14px;color:var(--mute);margin:8px 10px 4px;font-weight:700}
 .ph{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:var(--ink);padding:7px 10px;border-radius:12px;cursor:pointer;display:flex;flex-wrap:wrap;column-gap:8px;row-gap:1px;align-items:baseline;transition:background .2s}
-.ph:hover{background:var(--alt)}
+@media(hover:hover){.ph:hover{background:var(--alt)}}
 .ph .j{font:600 16px/1.35 "Noto Serif JP",serif;flex:1 0 100%}
 .ph .r{font-size:13px;color:var(--acc);font-weight:600}
 .ph .k{font-size:13px;color:var(--mute)}
@@ -358,7 +359,7 @@ input,select{min-height:40px;padding:7px 11px}
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.dh svg{width:20px;height:20px}.dh:hover{background:var(--alt);color:var(--ink)}
+.dh svg{width:20px;height:20px}@media(hover:hover){.dh:hover{background:var(--alt);color:var(--ink)}}
 .dh:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:-2px}
 .lst .dh{width:44px;height:44px;padding:0;display:grid;grid-template-columns:none}
 /* ===== 버튼 통일 (유일한 버튼 스타일) =====
@@ -370,7 +371,7 @@ body :is(.bt,.btn:not(.dnav .btn),.chip,.nb,.mtog,.lmore,.vseg button,#plan .chi
 body .lmore{display:flex;width:100%;gap:6px}
 body .vseg{gap:6px;border:0;background:none;overflow:visible;border-radius:0}body .vseg button+button{border-left:0}
 body:not(#_) :is(.bt-em,.btn.map,.chip,.nb,.mtog,.vseg button)[aria-pressed=true],body:not(#_) :is(.bt-em,.btn.map){background:var(--acc);color:#fff;box-shadow:none}
-body:not(#_) :is(.btn.map,.bt-em):hover{background:color-mix(in srgb,#000 10%,var(--acc))}
+@media(hover:hover){body:not(#_) :is(.btn.map,.bt-em):hover{background:color-mix(in srgb,#000 10%,var(--acc))}}
 body:not(#_) :is(.bt-dg,.btn.hrt[aria-pressed=true]),body:not(#_) .bt-dg:is(.chip,.btn){background:color-mix(in srgb,#f04452 10%,var(--card));color:#f04452;box-shadow:none}
 body .btn.hrt{gap:5px}
 body :is(.bt,.btn,.chip,.nb,.mtog,.lmore):disabled{opacity:.4;cursor:default}
@@ -559,7 +560,7 @@ body .menu button+button{border-top:1px solid var(--line)}body .menu button:disa
   </section>
 </div></main>
 <footer class="band"><div class="wrap">
-  <p>★ 평점·리뷰는 2026년 12월 구글 지도 기준이에요. 가격은 1인 대략값이고, 영업시간·가격은 바뀔 수 있어요. 방문 전 구글 지도로 확인하세요.</p>
+  <p>★ 구글 지도 2026.12 기준 · 1인 대략 가격 · 방문 전 확인</p>
   <details class="info"><summary>정보</summary><p>음식 그림: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> © Twitter, Inc. and other contributors, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
