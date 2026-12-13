@@ -519,6 +519,29 @@ body:not(#_) .btn.hrt.ico[aria-pressed=true]{color:#f04452}
 body .btn.hrt.ico{width:var(--ht);min-width:var(--ht);height:var(--bt-h);min-height:var(--bt-h);margin:0 -3px 0 0}
 body .btn.hrt.ico svg,body .mcard .lh svg,body .lst .lh svg{width:var(--hz);height:var(--hz);flex:none}
 body .mcard .lh{width:var(--ht);height:var(--ht)}body .lst .lh{width:var(--ht);height:var(--ht)}
+/* 박스 맞춤: 줄바꿈 금지 라벨(칩·태그·버튼), 이름 줄 우선, 지역·종류 한 줄 */
+/* 지도 핀 카드: 1행 이름(최대 3줄) + 하트·닫기(오른쪽 끝) / 2행 [지역(말줄임) 식사 칩] / 이하 영업 상태·시간 한 줄씩 */
+.mc1{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:var(--sp2);row-gap:2px;align-items:center}
+.mct{display:contents}
+.mc1>:first-child{grid-column:1;grid-row:2/5;align-self:start}
+.mct>b{grid-column:1/3;grid-row:1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.mc1>.lh:not(.mx){grid-column:3;grid-row:1}
+.mc1>.lh.mx{grid-column:4;grid-row:1}
+.mct>span:first-of-type{grid-column:2/-1;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+.mct em{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mct .mm,.mct .ld{flex:none;white-space:nowrap}
+.mct>.opn,.mct>.mhr{grid-column:2/-1;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 찜 행: 이름 2줄까지 보여주고, 지역만 말줄임(일차·미배정 표시는 항상 보임) */
+.sv .tn b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.sv .tn small:not(.mw){display:flex;gap:.3em;white-space:nowrap;overflow:visible}
+.sv .tn small .ar{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv .tn small>:not(.ar){flex:none}
+.sv .meal,.sv .msel{white-space:nowrap;flex:none}
+/* 도시 큰 카드: 도시 이름이 글자 중간에서 꺾이지 않게 이름 줄을 통째로 쓰고, "N곳" 칩은 둘째 줄 오른쪽 */
+.cpb b{grid-column:1/-1;white-space:nowrap;word-break:keep-all}
+.cpb span{grid-column:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.cpb em{grid-row:2;grid-column:2;white-space:nowrap;align-self:center;padding:4.5px 9px 3.5px}
+.cpb.all b{grid-column:auto}
 </style>
 </head>
 <body>
@@ -850,7 +873,7 @@ const svBody=d=>{const ds=daysOf(d),ws=[...new Set(ds.map(k=>tripWarn(d,k,ds.len
 const dayTag=d=>{if(st.day>0)return "";const ds=daysOf(d);return ds.length?` · ${ds.join("·")}일차`:` · <span class="und">미배정</span>`;};
 const quickDays=d=>`<div class="qd dcs" role="group" aria-label="${esc(d.ko)} 일정 고르기">${Array.from({length:PL.n},(_,i)=>`<button type="button" class="chip dc" data-dc="${esc(d.id)}" data-k="${i+1}" aria-pressed="false">${i+1}일차${wdOf(i+1)>=0?" · "+DNK[wdOf(i+1)]:""}</button>`).join("")}</div>`;
 const svLi=(d,i,L)=>{const o=SVO===d.id;
- return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}><div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small>${esc(d.area)}${dayTag(d)}</small><small class="mw" data-mw="${esc(d.id)}">${esc(rowWarn(d))}</small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div>${st.day===-1?quickDays(d):""}<div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
+ return `<li data-rid="${esc(d.id)}"${o?" class=\"op\"":""}><div class="svr"><button type="button" class="svt" data-sv aria-expanded="${o}">${RZ?`<span class="rk">${i+1}</span>`:icon(d,"sm")}<span class="tn"><b>${esc(d.ko)}</b><small><span class="ar">${esc(d.area)}</span>${dayTag(d)}</small><small class="mw" data-mw="${esc(d.id)}">${esc(rowWarn(d))}</small></span></button>${mealChip(d)}${RZ?`<button type="button" class="dh" data-dh aria-label="순서 변경" title="끌어서 순서 변경">${DH}</button>`:""}</div>${st.day===-1?quickDays(d):""}<div class="svb card"${o?"":" hidden"}>${o?svBody(d):""}</div></li>`;};
 const svH=L=>`<ul class="sv">${L.map((d,i)=>svLi(d,i,L)).join("")}</ul>`;
 const svClose=()=>{const li=document.querySelector("#list .sv>li.op");SVO=null;if(!li)return;li.classList.remove("op");const b=li.querySelector(".svb");b.hidden=true;b.innerHTML="";li.querySelector(".svt").setAttribute("aria-expanded","false");};
 $("list").addEventListener("click",e=>{const t=e.target.closest("[data-sv]");if(!t)return;const li=t.closest("li"),id=li.dataset.rid,was=SVO===id;svClose();if(was)return;
