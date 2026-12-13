@@ -1,4 +1,4 @@
-// 실행: node tests/meal-hours.test.js  (index.html 안의 OH 파서와 끼니 함수를 그대로 꺼내 검사)
+// 실행: node tests/meal-hours.test.js  (index.html 안의 OH 파서와 식사 함수를 그대로 꺼내 검사)
 const fs=require("fs"),path=require("path"),assert=require("assert");
 const src=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("not found: "+a);return src.slice(i,j);};
