@@ -503,6 +503,11 @@ body:not(#_) .btn.hrt.ico[aria-pressed=true]{color:#f04452}
 :is(.btn.hrt.ico,.mcard .lh,.lst .lh).pop svg{animation:hpop .4s var(--ease)}
 @media(hover:hover){body:not(#_) .btn.hrt.ico:hover{background:none}}
 .btn.hrt.ico svg{width:22px;height:22px}
+/* 찜 하트 크기 통일: 글자 28px(PC 30px), 카드 하트는 옆 구글 지도 버튼과 같은 높이(--bt-h), 가로 누름 영역 44px */
+:root{--hz:28px;--ht:44px}@media(min-width:768px){:root{--hz:30px}}
+body .btn.hrt.ico{width:var(--ht);min-width:var(--ht);height:var(--bt-h);min-height:var(--bt-h);margin:0 -3px 0 0}
+body .btn.hrt.ico svg,body .mcard .lh svg,body .lst .lh svg{width:var(--hz);height:var(--hz);flex:none}
+body .mcard .lh{width:var(--ht);height:var(--ht)}body .lst .lh{width:var(--ht);height:var(--ht)}
 </style>
 </head>
 <body>
