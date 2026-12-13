@@ -352,8 +352,8 @@ input,select{min-height:40px;padding:7px 11px}
 .hrs .hn{font-weight:700;margin-top:8px}.hrs .hn:first-child{margin-top:0}.hrs .hn+.hl,.hrs .hn~.hl{padding-left:0}
 /* 찜 순서 번호 */
 /* 번호 박스(공통): 칩과 같은 토큰 — 중립 배경(--alt)+본문 글자(--ink), 둥글기 --bt-r, 글꼴 버튼과 같은 14px/600. 선택(끌리는 줄)은 강조색 2상태. 글자는 정가운데 */
-.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:2.2px 6px 0;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
-.top .tag span.rk{height:24px;min-width:24px;padding:2.8px 6px 0;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
+.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+.top .tag span.rk{height:24px;min-width:24px;padding:0 6px;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 패딩 보정 없이 가운데 정렬(Pretendard 실측: 숫자 잉크가 위·아래 0.5px 이내) */
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -433,6 +433,7 @@ body :is(input:not(.dw input),select:not(.nsel select),.daysel,.nsel b,.trip .dv
 .sv .tn small.mw{color:#e8590c;font-weight:600;white-space:normal;overflow:visible}
 .mpos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2);margin:8px 0 4px}.mpos .mpl{font-size:12.5px;font-weight:600;color:var(--mute)}.mpos .mb{font-size:14px;font-weight:600;line-height:1;padding:6px 10px;border-radius:12px;background:var(--alt);color:var(--ink)}
 .sv .meal{flex:none}
+.msel{position:relative;display:inline-flex;flex:none}.msel>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;border:0}.msel>.meal{pointer-events:none}
 .sv .svb{padding:2px 8px 12px;border-radius:0;box-shadow:none;background:none;scroll-snap-align:none}
 .sv .svb[hidden]{display:none}
 .sv .svb p{display:block;-webkit-line-clamp:unset;overflow:visible}
@@ -468,6 +469,12 @@ body[data-tab=saved] #vtog{display:none}
 /* 옮기는 카드 경계선: 크기가 변하지 않게 box-shadow 링(2px 강조색) + 부드러운 그림자. 손잡이 끌기(.md) */
 .md>.dg{box-shadow:0 0 0 2px var(--acc),var(--sh2)}
 .lst.md>li.dg{border-radius:14px;background:var(--card)}
+/* 지도 탭 컨트롤: 칩은 한 줄 가로 스크롤, 아래 두 버튼은 지도 아래에서 원래 크기로 양끝 정렬 */
+.mdays{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;gap:var(--sp2)}
+.mdays::-webkit-scrollbar{display:none}.mdays>.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+.mctl{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:var(--sp2)}
+.mctl>*{width:auto;margin:0}.mctl:has(#mOpen[hidden]){justify-content:flex-end}.mapw+.mctl{margin-top:var(--sp2)}
+#planEnd{display:none}body[data-tab=saved] #planEnd{display:block}#planEnd:empty{display:none!important}#planEnd{text-align:right}#planEnd .bt{width:auto;margin:var(--sp2) 0 var(--sp1)}
 </style>
 </head>
 <body>
@@ -519,6 +526,7 @@ body[data-tab=saved] #vtog{display:none}
   <div class="meta"><span id="count"></span><div class="vseg" id="vtog" role="group" aria-label="보기 방식"><button type="button" data-v="card">크게</button><button type="button" data-v="list">목록</button></div></div>
   <div id="plan"></div>
   <div id="list" aria-live="polite"></div>
+  <div id="planEnd"></div>
   <section id="talk" aria-label="식당 일본어">
     <h2 class="sec-h">식당에서 쓰는 일본어</h2>
     <p class="sec-p">문장을 누르면 글씨가 크게 떠요. 화면을 직원에게 보여 주세요.</p>
@@ -671,7 +679,7 @@ const mealBadges=d=>{const p=mealPos(d);return p&&p.length?`<div class="mpos"><s
 const mealOk=v=>v==="x"||MEAL.some(x=>x[0]===v);
 const mealOf=d=>{const v=PL.m&&PL.m[d.id];return mealOk(v)?v:mealSug(d);};
 const mealLbl=v=>{const L=MEAL.find(x=>x[0]===v);return L?L[1]:v==="x"?"끼니 없음":"끼니 정하기";};
-const mealChip=d=>{const v=mealOf(d);return `<button type="button" class="chip meal" data-meal="${esc(d.id)}" aria-pressed="${mealOk(v)&&v!=="x"}" aria-label="${esc(d.ko)} 끼니: ${mealLbl(v)} (누르면 바뀜)">${mealLbl(v)}</button>`;};
+const mealChip=d=>{const v=mealOf(d),id=esc(d.id);return `<span class="msel"><button type="button" class="chip meal" tabindex="-1" aria-hidden="true" data-mlbl="${id}" aria-pressed="${mealOk(v)&&v!=="x"}">${mealLbl(v)}</button><select data-meal="${id}" aria-label="${esc(d.ko)} 끼니 고르기">${MEAL.concat([["x","끼니 없음"]]).map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("")}${mealOk(v)?"":`<option value="" selected>끼니 정하기</option>`}</select></span>`;};
 /* 동선 경고: 같은 날 이웃한 두 곳이 직선 4km 넘으면 N일차 옆에 표시 (좌표 없으면 건너뜀) */
 const FAR_KM=4;
 const farDay=L=>{for(let i=1;i<L.length;i++){const a=L[i-1],d=L[i];if(a.lat!=null&&d.lat!=null&&km(a.lat,a.lng,d.lat,d.lng)>FAR_KM)return true;}return false;};
@@ -722,16 +730,16 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   for(let k=1;k<=PL.n;k++)h+=`<button class="chip" data-day="${k}" aria-pressed="${st.day===k}">${k}일차${wdOf(k)>=0?" · "+DNK[wdOf(k)]:""}<small>${cnt(k)}</small></button>`;
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip bt-dg" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
-  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}<div class="acts">${dl.length?`<button id="gomap" type="button">🗺 동선 지도</button>`:""}<button id="shrMk" type="button">🔗 공유</button></div>${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
+  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
   h+=`<p class="rzh">가게를 누르면 자세히 펼쳐져요.${dl.length>1?" 오른쪽 ≡ 손잡이를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
- el.innerHTML=h;};
+ el.innerHTML=h;const pe=$("planEnd");if(pe)pe.innerHTML=F.length?`<button type="button" class="bt" id="shrMk">🔗 공유</button>`:"";};
+const shareNow=async()=>{const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}};
+$("planEnd").addEventListener("click",e=>{if(e.target.closest("#shrMk"))shareNow();});
 $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.day!=null){st.day=+b.dataset.day;render();return;}
  if(b.id==="dayAdd"){PL.n++;savePL();st.day=PL.n;render();toast(`${PL.n}일차를 만들었어요`);return;}
  if(b.id==="dayDel"){const k=PL.n;Object.keys(PL.a).forEach(id=>{if(PL.a[id]===k)delete PL.a[id]});if(PL.o)delete PL.o[k];PL.n--;savePL();if(st.day>PL.n)st.day=0;render();toast(`${k}일차를 뺐어요. 그날 가게는 날짜 미정으로 옮겼어요`);return;}
- if(b.id==="gomap"){MT.sel=st.day>=1?st.day:"fav";location.hash="#map";return;}
- if(b.id==="shrMk"){const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
-  try{await navigator.clipboard.writeText(url);toast("공유 링크를 복사했어요");}catch(err){prompt("이 링크를 복사해 보내세요",url);}return;}
  if(b.id==="shrAdd"){const S=st.share;if(!PL.s){if(!(S.t&&!setTrip(S.t[0],S.t[1]))&&S.n>PL.n)PL.n=S.n;renderTrip();}const F0=D.filter(d=>favs.has(d.id)),base={},fresh={};S.items.forEach(({day})=>{if(day>=1&&day<=PL.n&&!base[day])base[day]=ordered(day,F0.filter(d=>dayOf(d)===day)).map(d=>d.id);});
   S.items.forEach(({d,day,m})=>{favs.add(d.id);if(m&&!(PL.m&&PL.m[d.id])){(PL.m||(PL.m={}))[d.id]=m;}if(day&&!dayOf(d)){PL.a[d.id]=day;if(base[day])(fresh[day]||(fresh[day]=[])).push(d.id);}});
   Object.keys(base).forEach(k=>{PL.o[k]=base[k].concat(fresh[k]||[]);});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
@@ -843,11 +851,11 @@ const mapDays=()=>{const el=$("mDays");if(!el)return;const F=selFav();if(typeof 
  const cnt=k=>F.filter(d=>dayOf(d)===k).length;
  const cs=[["all","전체 맛집",""],["fav","찜만",F.length]].concat(Array.from({length:PL.n},(_,i)=>i+1).filter(k=>cnt(k)>0||MT.sel===k).map(k=>[k,k+"일차",cnt(k)]));
  el.innerHTML=cs.map(([v,t,n])=>`<button type="button" class="chip" data-msel="${v}" aria-pressed="${String(MT.sel)===String(v)}">${t}${n!==""?`<small>${n}</small>`:""}</button>`).join("");
- const o=$("mOpen");if(o)o.hidden=MT.sel!=="all";mapCnt();};
+ const o=$("mOpen");if(o)o.hidden=MT.sel!=="all";const on=el.querySelector("[aria-pressed=true]");if(on&&el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,on.offsetLeft-el.offsetLeft-12);mapCnt();};
 const mapTab=()=>{MT.draw=null;if(!navigator.onLine){mapMsg("지도는 인터넷이 있어야 보여요.");return;}
  D.forEach(d=>{d.dk=null;});if(typeof MT.sel==="number"&&MT.sel>PL.n)MT.sel="fav";
  const cities=CITY.filter(c=>c[0]!=="all");
- $("list").innerHTML=`<div class="mdays" id="mDays"></div><div class="mctl"><button type="button" class="chip" id="mOpen" aria-pressed="${MT.open}">영업 중만 보기</button><select class="mcity" id="mCity" aria-label="도시로 이동"><option value="">도시 이동</option>${cities.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div><div class="mcnt" id="mCnt" hidden></div><div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mhint" id="mHint" hidden>확대하면 더 보여요</div><div class="mempty" id="mEmpty">지도를 불러오는 중…</div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div>`;
+ $("list").innerHTML=`<div class="mdays" id="mDays"></div><div class="mcnt" id="mCnt" hidden></div><div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mhint" id="mHint" hidden>확대하면 더 보여요</div><div class="mempty" id="mEmpty">지도를 불러오는 중…</div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div><div class="mctl"><button type="button" class="chip" id="mOpen" aria-pressed="${MT.open}">영업 중만 보기</button><select class="mcity" id="mCity" aria-label="도시 변경"><option value="">도시 변경</option>${cities.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div>`;
  mapDays();
  needLF().then(()=>{if(document.body.dataset.tab!=="map"||!$("map"))return;const Lf=window.L;
   const m=MAP=Lf.map("map",{zoomControl:true,attributionControl:true});if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(MAP===m)m.invalidateSize({pan:false});else ro.disconnect();});ro.observe($("map"));}setTimeout(()=>{if(MAP===m)m.invalidateSize({pan:false});},300);
@@ -929,10 +937,10 @@ fitCards();setTimeout(fitCards,1200);if(goTo!=null){rail.scrollLeft=goTo*step();
 $("vtog").querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===VIEW));
 $("favT").textContent=`찜한 곳만 (${favs.size})`;$("favT").setAttribute("aria-pressed",st.fav);fCount();};
 /* 끼니 칩: 누를 때마다 점심→카페·디저트→저녁→술→없음. 다시 그리지 않고 같은 가게의 칩만 바꿈(0.25초 연타 방지) */
-let mealT=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-meal]");if(!b)return;const now=Date.now();if(now-mealT<250)return;mealT=now;
- const d=byId.get(b.dataset.meal);if(!d)return;const o=["m","l","c","d","b","x"],cur=mealOf(d),v=cur?o[(o.indexOf(cur)+1)%o.length]:"l";
+document.addEventListener("change",e=>{const sel=e.target.closest("select[data-meal]");if(!sel)return;
+ const d=byId.get(sel.dataset.meal),v=sel.value;if(!d||!mealOk(v))return;
  if(!PL.m||typeof PL.m!=="object")PL.m={};PL.m[d.id]=v;savePL();
- document.querySelectorAll(`[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");x.setAttribute("aria-label",`${d.ko} 끼니: ${mealLbl(v)} (누르면 바뀜)`);});document.querySelectorAll(`[data-mw="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealWarn(d);});});
+ document.querySelectorAll(`[data-mlbl="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealLbl(v);x.setAttribute("aria-pressed",v!=="x");});document.querySelectorAll(`select[data-meal="${CSS.escape(d.id)}"]`).forEach(x=>{x.value=v;});document.querySelectorAll(`[data-mw="${CSS.escape(d.id)}"]`).forEach(x=>{x.textContent=mealWarn(d);});});
 /* 폰 카드 크기 통일: 상위 20% 높이를 기준으로, 더 큰 카드는 글자·간격을 최대 3단계(94/88/82%) 줄여 맞추고, 모두 같은 높이로 맞춤. 내용은 자르지 않음 */
 const fitCards=()=>{const r=$("rail");if(!r||!matchMedia("(max-width:480px)").matches)return;const cs=[...r.querySelectorAll(":scope>.card")];if(cs.length<2)return;
  cs.forEach(c=>{c.style.minHeight="";c.removeAttribute("data-f");});
