@@ -352,8 +352,8 @@ input,select{min-height:40px;padding:7px 11px}
 .hrs .hn{font-weight:700;margin-top:8px}.hrs .hn:first-child{margin-top:0}.hrs .hn+.hl,.hrs .hn~.hl{padding-left:0}
 /* 찜 순서 번호 */
 /* 번호 박스(공통): 칩과 같은 토큰 — 중립 배경(--alt)+본문 글자(--ink), 둥글기 --bt-r, 글꼴 버튼과 같은 14px/600. 선택(끌리는 줄)은 강조색 2상태. 글자는 정가운데 */
-.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:2.2px 6px 0;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
-.top .tag span.rk{height:24px;min-width:24px;padding:2.8px 6px 0;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 글꼴 위쪽 여백 때문에 측정상 0.9px 위로 떠서 위쪽 패딩 2px로 광학 보정 */
+.rk{display:inline-grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:var(--bt-r);background:var(--alt);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+.top .tag span.rk{height:24px;min-width:24px;padding:0 6px;font-size:14px;background:var(--alt);color:var(--ink);border-radius:var(--bt-r);justify-content:center} /* 패딩 보정 없이 가운데 정렬(Pretendard 실측: 숫자 잉크가 위·아래 0.5px 이내) */
 #plan .rzh{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.5}
 /* 손잡이(≡) 끌기: 손잡이에서만 끌려서(touch-action:none은 손잡이만) 일반 스크롤·카드 탭은 그대로 */
 .dh{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;border-radius:var(--bt-r,12px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -730,7 +730,7 @@ const renderPlan=()=>{const el=$("plan");if(document.body.dataset.tab!=="saved")
   for(let k=1;k<=PL.n;k++)h+=`<button class="chip" data-day="${k}" aria-pressed="${st.day===k}">${k}일차${wdOf(k)>=0?" · "+DNK[wdOf(k)]:""}<small>${cnt(k)}</small></button>`;
   h+=`<button class="chip" data-day="-1" aria-pressed="${st.day===-1}">날짜 미정<small>${cnt(0)}</small></button>${PL.s?"":`<button class="chip" id="dayAdd" aria-label="날짜 하나 더">+ 날짜</button>`}${PL.n>1&&!PL.s?`<button class="chip bt-dg" id="dayDel" aria-label="마지막 날짜 빼기">− 날짜</button>`:""}</div>`;
   const dl=st.day>0?ordered(st.day,F.filter(d=>dayOf(d)===st.day)):[];
-  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${dl.length?`<div class="acts"><button id="gomap" type="button">🗺 동선 지도</button></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
+  h+=`${dl.length>1&&farDay(dl)?`<div class="fw"><span class="fwc">${st.day}일차 동선이 멀어요</span></div>`:""}${PL.s?`<p class="hol">공휴일·연휴는 반영되지 않았어요. 방문 전 구글 지도에서 확인해 주세요.</p>`:""}`;
   h+=`<p class="rzh">가게를 누르면 자세히 펼쳐져요.${dl.length>1?" 오른쪽 ≡ 손잡이를 끌어 순서를 바꿔요.":""}${dl.length>11?`<br>구글 지도 길찾기는 출발·도착 포함 11곳까지라 앞의 11곳만 열려요.`:""}</p>`;}
  el.innerHTML=h;const pe=$("planEnd");if(pe)pe.innerHTML=F.length?`<button type="button" class="bt" id="shrMk">🔗 공유</button>`:"";};
 const shareNow=async()=>{const url=shareUrl();try{if(navigator.share){await navigator.share({title:"もぐもぐ 찜 목록",text:`일본 맛집 찜 ${favs.size}곳`,url});return;}}catch(err){if(err&&err.name==="AbortError")return;}
@@ -740,7 +740,6 @@ $("plan").addEventListener("click",async e=>{const b=e.target.closest("button");
  if(b.dataset.day!=null){st.day=+b.dataset.day;render();return;}
  if(b.id==="dayAdd"){PL.n++;savePL();st.day=PL.n;render();toast(`${PL.n}일차를 만들었어요`);return;}
  if(b.id==="dayDel"){const k=PL.n;Object.keys(PL.a).forEach(id=>{if(PL.a[id]===k)delete PL.a[id]});if(PL.o)delete PL.o[k];PL.n--;savePL();if(st.day>PL.n)st.day=0;render();toast(`${k}일차를 뺐어요. 그날 가게는 날짜 미정으로 옮겼어요`);return;}
- if(b.id==="gomap"){MT.sel=st.day>=1?st.day:"fav";location.hash="#map";return;}
  if(b.id==="shrAdd"){const S=st.share;if(!PL.s){if(!(S.t&&!setTrip(S.t[0],S.t[1]))&&S.n>PL.n)PL.n=S.n;renderTrip();}const F0=D.filter(d=>favs.has(d.id)),base={},fresh={};S.items.forEach(({day})=>{if(day>=1&&day<=PL.n&&!base[day])base[day]=ordered(day,F0.filter(d=>dayOf(d)===day)).map(d=>d.id);});
   S.items.forEach(({d,day,m})=>{favs.add(d.id);if(m&&!(PL.m&&PL.m[d.id])){(PL.m||(PL.m={}))[d.id]=m;}if(day&&!dayOf(d)){PL.a[d.id]=day;if(base[day])(fresh[day]||(fresh[day]=[])).push(d.id);}});
   Object.keys(base).forEach(k=>{PL.o[k]=base[k].concat(fresh[k]||[]);});ls.set("jf-favs",[...favs]);savePL();st.share=null;render();toast(`찜 ${S.items.length}곳을 추가했어요`);return;}
