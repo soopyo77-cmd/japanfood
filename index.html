@@ -473,7 +473,7 @@ body[data-tab=saved] #vtog{display:none}
 .mdays::-webkit-scrollbar{display:none}.mdays>.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
 .mctl{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2)}
 .mctl>*{width:100%;min-width:0;margin:0;text-align:center;text-align-last:center}
-.mctl:has(#mOpen[hidden]){grid-template-columns:1fr}
+.mctl:has(#mOpen[hidden]){grid-template-columns:1fr}.mapw+.mctl{margin-top:var(--sp2)}
 </style>
 </head>
 <body>
@@ -853,7 +853,7 @@ const mapDays=()=>{const el=$("mDays");if(!el)return;const F=selFav();if(typeof 
 const mapTab=()=>{MT.draw=null;if(!navigator.onLine){mapMsg("지도는 인터넷이 있어야 보여요.");return;}
  D.forEach(d=>{d.dk=null;});if(typeof MT.sel==="number"&&MT.sel>PL.n)MT.sel="fav";
  const cities=CITY.filter(c=>c[0]!=="all");
- $("list").innerHTML=`<div class="mdays" id="mDays"></div><div class="mctl"><button type="button" class="chip" id="mOpen" aria-pressed="${MT.open}">영업 중만 보기</button><select class="mcity" id="mCity" aria-label="도시로 이동"><option value="">도시 이동</option>${cities.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div><div class="mcnt" id="mCnt" hidden></div><div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mhint" id="mHint" hidden>확대하면 더 보여요</div><div class="mempty" id="mEmpty">지도를 불러오는 중…</div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div>`;
+ $("list").innerHTML=`<div class="mdays" id="mDays"></div><div class="mcnt" id="mCnt" hidden></div><div class="mapw"><div id="map" role="application" aria-label="맛집 지도"></div><div class="mhint" id="mHint" hidden>확대하면 더 보여요</div><div class="mempty" id="mEmpty">지도를 불러오는 중…</div><div class="mcard" id="mcard" hidden></div><button type="button" class="mloc" id="mloc" aria-label="내 위치 보기" title="내 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button></div><div class="mctl"><button type="button" class="chip" id="mOpen" aria-pressed="${MT.open}">영업 중만 보기</button><select class="mcity" id="mCity" aria-label="도시 변경"><option value="">도시 변경</option>${cities.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div>`;
  mapDays();
  needLF().then(()=>{if(document.body.dataset.tab!=="map"||!$("map"))return;const Lf=window.L;
   const m=MAP=Lf.map("map",{zoomControl:true,attributionControl:true});if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(MAP===m)m.invalidateSize({pan:false});else ro.disconnect();});ro.observe($("map"));}setTimeout(()=>{if(MAP===m)m.invalidateSize({pan:false});},300);
