@@ -468,6 +468,12 @@ body[data-tab=saved] #vtog{display:none}
 /* 옮기는 카드 경계선: 크기가 변하지 않게 box-shadow 링(2px 강조색) + 부드러운 그림자. 손잡이 끌기(.md) */
 .md>.dg{box-shadow:0 0 0 2px var(--acc),var(--sh2)}
 .lst.md>li.dg{border-radius:14px;background:var(--card)}
+/* 지도 탭 컨트롤: 칩은 한 줄 가로 스크롤, 아래 두 버튼은 같은 폭으로 가득 채운다 */
+.mdays{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;gap:var(--sp2)}
+.mdays::-webkit-scrollbar{display:none}.mdays>.chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+.mctl{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2)}
+.mctl>*{width:100%;min-width:0;margin:0;text-align:center;text-align-last:center}
+.mctl:has(#mOpen[hidden]){grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -843,7 +849,7 @@ const mapDays=()=>{const el=$("mDays");if(!el)return;const F=selFav();if(typeof 
  const cnt=k=>F.filter(d=>dayOf(d)===k).length;
  const cs=[["all","전체 맛집",""],["fav","찜만",F.length]].concat(Array.from({length:PL.n},(_,i)=>i+1).filter(k=>cnt(k)>0||MT.sel===k).map(k=>[k,k+"일차",cnt(k)]));
  el.innerHTML=cs.map(([v,t,n])=>`<button type="button" class="chip" data-msel="${v}" aria-pressed="${String(MT.sel)===String(v)}">${t}${n!==""?`<small>${n}</small>`:""}</button>`).join("");
- const o=$("mOpen");if(o)o.hidden=MT.sel!=="all";mapCnt();};
+ const o=$("mOpen");if(o)o.hidden=MT.sel!=="all";const on=el.querySelector("[aria-pressed=true]");if(on&&el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,on.offsetLeft-el.offsetLeft-12);mapCnt();};
 const mapTab=()=>{MT.draw=null;if(!navigator.onLine){mapMsg("지도는 인터넷이 있어야 보여요.");return;}
  D.forEach(d=>{d.dk=null;});if(typeof MT.sel==="number"&&MT.sel>PL.n)MT.sel="fav";
  const cities=CITY.filter(c=>c[0]!=="all");
